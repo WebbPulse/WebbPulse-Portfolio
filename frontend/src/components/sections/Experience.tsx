@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { useInViewReveal } from '../../hooks';
 import { getCertifications, getEducation, getExperience } from '../../content';
 import type {

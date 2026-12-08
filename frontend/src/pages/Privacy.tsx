@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { PublicShell } from '../components/layout';
 import { MonoLabel, Sheet } from '../components/drawing';
 import { getSiteContent } from '../content';
