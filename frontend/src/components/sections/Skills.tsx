@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { getSkills } from '../../content';
 import type { Skill, SkillCategory, SkillTier } from '../../content';
 import { SectionHeading, Sheet } from '../drawing';

@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useMemo } from 'react';
+import type React from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { PublicShell } from '../components/layout';
 import { MonoLabel, Sheet } from '../components/drawing';

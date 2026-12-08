@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import type { PublicFigure } from '../../services/api';
 import { LiveDot } from '../drawing';
 import { asOfTime, figureValue, latestAsOf } from './figures';
