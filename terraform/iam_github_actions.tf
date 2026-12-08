@@ -98,6 +98,23 @@ locals {
   ]
 }
 
+locals {
+  lambda_artifact_bucket_arn = "arn:aws:s3:::webbpulse-lambda-artifacts-${data.aws_caller_identity.current.account_id}-${var.aws_region}"
+
+  github_actions_lambda_artifact_statements = [
+    {
+      sid       = "LambdaArtifactList"
+      actions   = ["s3:ListBucket"]
+      resources = [local.lambda_artifact_bucket_arn]
+    },
+    {
+      sid       = "LambdaArtifactReadWrite"
+      actions   = ["s3:GetObject", "s3:PutObject"]
+      resources = ["${local.lambda_artifact_bucket_arn}/lambda/*"]
+    },
+  ]
+}
+
 module "github_actions_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
   version = "~> 2.39"
@@ -152,7 +169,7 @@ module "github_actions_role" {
       ]
       resources = [local.shared_base_image_repository_arn]
     },
-  ], local.github_actions_codeartifact_statements, local.github_actions_gate_statements, local.github_actions_e2e_statements)
+  ], local.github_actions_codeartifact_statements, local.github_actions_gate_statements, local.github_actions_e2e_statements, local.github_actions_lambda_artifact_statements)
 
   spa_deploy = {
     bucket_arns       = [module.frontend.bucket_arn]
