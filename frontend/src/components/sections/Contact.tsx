@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { useInViewReveal } from '../../hooks';
 import { getSiteContent } from '../../content';
 import { SocialIcon } from '../../utils/socialIcons';

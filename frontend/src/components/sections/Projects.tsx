@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Link } from 'react-router-dom';
 import { getProjects } from '../../content';
 import { listWork, manName, type WorkEntry } from '../../content/caseStudies';

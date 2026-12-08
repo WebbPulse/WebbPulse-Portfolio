@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { getExperience } from '../../content';
 import { useLiveFigures } from '../../hooks/useLiveFigures';
 import { MonoLabel, Sheet } from '../drawing';

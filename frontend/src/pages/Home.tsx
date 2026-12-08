@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { PublicShell, HOME_NAV } from '../components/layout';
 import {
   Hero,

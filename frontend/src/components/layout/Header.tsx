@@ -1,4 +1,5 @@
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import type React from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { NavigationItem } from '../../types';
 import { useClientValue, useTheme } from '../../hooks';
