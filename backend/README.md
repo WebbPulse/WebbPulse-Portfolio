@@ -1,7 +1,6 @@
 # Portfolio API Backend
 
-One FastAPI application, the `public` domain, running as a container-image
-Lambda behind an API Gateway HTTP API, with one DynamoDB cache table. It serves
+One FastAPI application, the `public` domain, running as a zip Lambda behind an API Gateway HTTP API, with one DynamoDB cache table. It serves
 the live system figures the site shows. Every other page is static content in
 `frontend/src/content/`, and the frontend build writes `sitemap.xml` and
 `robots.txt`.
@@ -21,7 +20,8 @@ app/
 │   └── db/                 tables, client
 └── domains/
     └── public/             /, /health, /api/v1/public/figures
-scripts/                    create_local_tables, build_image.sh
+scripts/                    create_local_tables
+run.sh                      What the Web Adapter execs on Lambda
 tests/                      pytest suite backed by moto
 ```
 
@@ -128,76 +128,37 @@ Extra fields go through `extra={...}`.
 logger.info("Refreshed figures", extra={"count": 3})
 ```
 
-## Container image
+## Lambda package
 
-The `Dockerfile` builds the `public` image. `DOMAIN` selects the entrypoint and
-the adapter readiness protocol; the `CMD` is
-`python -m app.domains.${DOMAIN}.entrypoint`. There is no Lambda handler and no
-Mangum: the Lambda Web Adapter starts before the application and turns each
-invoke into an HTTP request against `127.0.0.1:8080`, so the same image runs on
-Lambda and under `docker run`.
+The deployed function, `webbpulse-<env>-api`, runs a zip of `app/` and
+`run.sh` with its locked dependencies, built for arm64 by WebbPulse-Artifacts
+`python-lambda-zip.yml`. There is no Lambda handler and no Mangum: the function
+carries the Lambda Web Adapter layer, which execs `run.sh` (kept at 0755, which
+`tests/entrypoints/test_run_script.py` checks). `run.sh` runs
+`python -m app.domains.public.entrypoint`, and the adapter turns each invoke
+into an HTTP request against `127.0.0.1:8080`.
 
-The image installs `webbpulse` from CodeArtifact, so the build needs a token.
-
-```bash
-export CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token \
-  --domain webbpulse --domain-owner 432410731887 \
-  --region us-west-2 --query authorizationToken --output text)"
-
-scripts/build_image.sh public sha-1a2b3c4
-```
-
-The token reaches pip as a BuildKit secret mount, never as a build arg and never
-as an `ENV`: both persist in `docker history` for anyone who can pull the image.
-The script sets the platform to `linux/arm64`, and otherwise passes through to
-`docker buildx build`. `PUSH=1` pushes instead of loading locally. Tokens last 12
-hours; a 401 from the index usually just needs a fresh one.
-
-### The readiness check
-
-The adapter polls its readiness check on every cold start, so it must not do
-I/O. `public` serves its own `GET /health`, which reads the cache table to report
-`database`, and `build_domain_app` sets `include_health=False` for it. So
-`public` builds with `AWS_LWA_READINESS_CHECK_PROTOCOL=tcp`, and the adapter
-waits for the port to accept a connection instead. The Dockerfile derives this
-from `DOMAIN` through the final `FROM readiness-${DOMAIN}` stage, so a `DOMAIN`
-with no stage fails the build.
-
-### Running the image locally
-
-```bash
-docker compose --profile domains up --build
-curl localhost:8013/health
-```
-
-The service is behind the `domains` profile, so a bare `docker compose up`
-starts only DynamoDB Local on 8001. Create the table once before the first run.
+To run the same process locally, start DynamoDB Local with `docker compose up -d`,
+create the table, then `PORT=8013 python -m app.domains.public.entrypoint`.
 
 ## Deploys
 
-A push to `staging` or `main` touching `backend/**` runs `deploy-backend.yml`,
-a thin caller of the org `lambda-domains-deploy.yml@v3`. That workflow picks the
-GitHub Environment from the branch, builds the image through
-`container-image.yml@v3`, points the function at its digest through `lambda-image-deploy.yml@v3`, and
-invokes it with a synthesised HTTP API v2 event asserting `GET /health` is 200.
-A rerun whose `sha-<commit>` tag already exists reuses that image rather than
-failing on the IMMUTABLE repository. The e2e suite, which the deploy triggers, then runs read only against the live
-gateway.
+A push to `staging` or `main` touching `backend/**` runs `deploy-backend.yml`.
+It picks the GitHub Environment from the branch, builds the zip (upgrading
+`webbpulse` to its newest compatible release) into the Environment's
+`LAMBDA_ARTIFACT_BUCKET`, publishes it as a new version of
+`webbpulse-<env>-api`, moves the `live` alias to that version, and invokes the
+alias with a synthesised HTTP API v2 event asserting `GET /health` is 200. The
+e2e suite, which the deploy triggers, then runs read only against the live
+gateway. Rolling back is `aws lambda update-alias --name live` to the previous
+published version.
 
-The only gate is `STAGING_DEPLOY_ENABLED`, which turns staging deploys off and
-never touches production.
-
-The shared workflow stamps the newest published `webbpulse` version into the
-`DEPENDENCY_RESOLUTION` build arg. It sits above the CodeArtifact layer that
-floats `webbpulse`, so that layer rebuilds when a new `webbpulse` is published and
-otherwise comes from the buildx cache. A change to `pyproject.toml` or `uv.lock`
-still rebuilds it immediately, because those are copied in above it. Dispatching
-the workflow with `fresh-dependencies=true` substitutes the run id, which forces
-the layer to rebuild.
+The gates are `STAGING_DEPLOY_ENABLED`, which turns staging deploys off and
+never touches production, and `LAMBDA_ARTIFACT_BUCKET`, without which no zip is
+built.
 
 ## Scripts
 
 | Script | What it does |
 | --- | --- |
 | `create_local_tables.py` | Create every table against DynamoDB Local |
-| `build_image.sh` | Build the domain image |
