@@ -7,7 +7,7 @@ import time
 import httpx
 import pytest
 
-from app.common.db.client import table
+from app.common.db.client import repository
 from app.common.db.tables import PUBLIC_CACHE
 from app.domains.public import figures
 
@@ -74,10 +74,10 @@ def _by_id(body: dict) -> dict[str, dict]:
 
 def _age_cache(seconds: int) -> None:
     """Move the cached refresh into the past."""
-    table(PUBLIC_CACHE).update_item(
-        Key={"pk": figures.CACHE_KEY},
-        UpdateExpression="SET refreshed_at = :at",
-        ExpressionAttributeValues={":at": int(time.time()) - seconds},
+    repository(PUBLIC_CACHE).update(
+        {"pk": figures.CACHE_KEY},
+        update_expression="SET refreshed_at = :at",
+        expression_values={":at": int(time.time()) - seconds},
     )
 
 
@@ -102,7 +102,8 @@ def test_first_request_refreshes_every_source_and_caches(client, upstream):
     assert by_id["status-standupless"]["source"] == "http"
     assert upstream.calls == len(figures.SOURCES)
 
-    item = table(PUBLIC_CACHE).get_item(Key={"pk": figures.CACHE_KEY})["Item"]
+    item = repository(PUBLIC_CACHE).get({"pk": figures.CACHE_KEY})
+    assert item is not None
     assert [entry["id"] for entry in item["figures"]] == ALL_IDS
     assert "lease_until" not in item
     assert "ttl" in item
@@ -214,10 +215,10 @@ def test_a_held_lease_serves_the_stale_copy_without_refreshing(client, upstream)
     """Concurrent stale readers serve the cached copy while one caller refreshes."""
     first = client.get("/api/v1/public/figures").json()
     _age_cache(figures.FRESH_SECONDS + 1)
-    table(PUBLIC_CACHE).update_item(
-        Key={"pk": figures.CACHE_KEY},
-        UpdateExpression="SET lease_until = :until",
-        ExpressionAttributeValues={":until": int(time.time()) + figures.LEASE_SECONDS},
+    repository(PUBLIC_CACHE).update(
+        {"pk": figures.CACHE_KEY},
+        update_expression="SET lease_until = :until",
+        expression_values={":until": int(time.time()) + figures.LEASE_SECONDS},
     )
     calls = upstream.calls
 
@@ -231,10 +232,10 @@ def test_an_expired_lease_is_taken_over(client, upstream):
     """A lease left behind by a crashed refresh does not block the next one."""
     client.get("/api/v1/public/figures")
     _age_cache(figures.FRESH_SECONDS + 1)
-    table(PUBLIC_CACHE).update_item(
-        Key={"pk": figures.CACHE_KEY},
-        UpdateExpression="SET lease_until = :until",
-        ExpressionAttributeValues={":until": int(time.time()) - 1},
+    repository(PUBLIC_CACHE).update(
+        {"pk": figures.CACHE_KEY},
+        update_expression="SET lease_until = :until",
+        expression_values={":until": int(time.time()) - 1},
     )
     calls = upstream.calls
 

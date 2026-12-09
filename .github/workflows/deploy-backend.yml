@@ -2,16 +2,6 @@ name: Deploy Backend
 
 on:
   workflow_dispatch:
-    inputs:
-      fresh-dependencies:
-        description: >-
-          Force a fresh dependency resolution instead of keying the layer on the
-          newest published webbpulse version. The images are pushed under their
-          own tag, so this rebuilds and redeploys even on a commit that is
-          already deployed.
-        type: boolean
-        required: false
-        default: false
   push:
     branches: [main, staging]
     paths:
@@ -26,39 +16,16 @@ on:
 permissions:
   id-token: write
   contents: read
-  actions: read
 
 concurrency:
   group: backend-deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    uses: WebbPulse/.github/.github/workflows/lambda-domains-deploy.yml@v3
-    with:
-      aws-region: us-west-2
-      build-enabled-variable: ""
-      deploy-enabled-variable: ""
-      staging-enabled-variable: STAGING_DEPLOY_ENABLED
-      ecr-repository-template: webbpulse-{environment}/{domain}
-      function-name-template: webbpulse-{environment}-{domain}
-      unattributed: none
-      smoke-user-agent: webbpulse-deploy-smoke
-      fresh-dependencies: ${{ inputs.fresh-dependencies || false }}
-      dependency-package: webbpulse
-      codeartifact-domain: webbpulse
-      codeartifact-repository: python
-      additional-ecr-registries: "432410731887"
-      extra-full-paths: |
-        .github/workflows/deploy-backend.yml
-
   zip-gate:
     name: Resolve the zip build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     permissions:
       contents: read
@@ -95,7 +62,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: WebbPulse/WebbPulse-Artifacts/.github/workflows/python-lambda-zip.yml@e53948992da99525f5cc27727534a4a98bee9a71
+    uses: WebbPulse/WebbPulse-Artifacts/.github/workflows/python-lambda-zip.yml@84fd30388f224ceecf8317646ce03856b98f29c2
     with:
       environment: ${{ needs.zip-gate.outputs.environment }}
       artifact-name: webbpulse-portfolio-api
@@ -106,6 +73,7 @@ jobs:
       import-target: app.domains.public.entrypoint
       lockfile: backend/uv.lock
       upgrade-packages: webbpulse
+      seed-bootstrap-key: lambda/webbpulse-portfolio-api/bootstrap.zip
       aws-region: us-west-2
 
   publish-zip:
@@ -124,25 +92,6 @@ jobs:
         with:
           role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
           aws-region: us-west-2
-
-      - name: Seed the bootstrap zip the function is created from
-        env:
-          BUCKET: ${{ needs.zip.outputs.s3-bucket }}
-          KEY: ${{ needs.zip.outputs.s3-key }}
-          BOOTSTRAP_KEY: lambda/webbpulse-portfolio-api/bootstrap.zip
-        run: |
-          set -euo pipefail
-          HEAD_ERR=$(mktemp)
-          if aws s3api head-object --bucket "$BUCKET" --key "$BOOTSTRAP_KEY" > /dev/null 2> "$HEAD_ERR"; then
-            echo "s3://${BUCKET}/${BOOTSTRAP_KEY} already exists, so it is left as it is."
-          elif grep -q -E "Not Found|404" "$HEAD_ERR"; then
-            aws s3api copy-object --bucket "$BUCKET" --key "$BOOTSTRAP_KEY" \
-              --copy-source "${BUCKET}/${KEY}" > /dev/null
-            echo "Seeded s3://${BUCKET}/${BOOTSTRAP_KEY} from ${KEY}."
-          else
-            cat "$HEAD_ERR" >&2
-            exit 1
-          fi
 
       - name: Publish the zip and move the live alias
         env:
