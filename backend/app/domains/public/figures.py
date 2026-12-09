@@ -21,12 +21,11 @@ from typing import Any, Callable, Optional
 from urllib.parse import quote
 
 import httpx
-from botocore.exceptions import ClientError
 from pydantic import BaseModel, ValidationError
-from webbpulse.dynamodb import now_iso, ttl_in
+from webbpulse.dynamodb import ConditionFailed, now_iso, ttl_in
 
 from app.common.core.logging import logger
-from app.common.db.client import table
+from app.common.db.client import repository
 from app.common.db.tables import PUBLIC_CACHE, TTL_ATTRIBUTE
 
 CACHE_KEY = "public-figures"
@@ -144,7 +143,7 @@ def http_client() -> httpx.Client:
 
 def _read() -> Optional[dict[str, Any]]:
     """The cached item, or `None` before the first refresh."""
-    return table(PUBLIC_CACHE).get_item(Key={"pk": CACHE_KEY}).get("Item")
+    return repository(PUBLIC_CACHE).get({"pk": CACHE_KEY})
 
 
 def _cached_figures(item: Optional[dict[str, Any]]) -> dict[str, Figure]:
@@ -167,33 +166,31 @@ def _refreshed_at(item: Optional[dict[str, Any]]) -> float:
 def _acquire_lease(now: float) -> bool:
     """Take the refresh lease, unless another caller holds it or just refreshed."""
     try:
-        table(PUBLIC_CACHE).update_item(
-            Key={"pk": CACHE_KEY},
-            UpdateExpression="SET lease_until = :until",
-            ConditionExpression=(
+        repository(PUBLIC_CACHE).update(
+            {"pk": CACHE_KEY},
+            update_expression="SET lease_until = :until",
+            condition=(
                 "(attribute_not_exists(lease_until) OR lease_until < :now)"
                 " AND (attribute_not_exists(refreshed_at) OR refreshed_at < :stale)"
             ),
-            ExpressionAttributeValues={
+            expression_values={
                 ":until": int(now) + LEASE_SECONDS,
                 ":now": int(now),
                 ":stale": int(now) - FRESH_SECONDS,
             },
         )
-    except ClientError as error:
-        if error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
-            return False
-        raise
+    except ConditionFailed:
+        return False
     return True
 
 
 def _write(figures: list[Figure], now: float) -> None:
     """Store a refresh and release the lease."""
-    table(PUBLIC_CACHE).update_item(
-        Key={"pk": CACHE_KEY},
-        UpdateExpression="SET figures = :figures, refreshed_at = :at, #ttl = :ttl REMOVE lease_until",
-        ExpressionAttributeNames={"#ttl": TTL_ATTRIBUTE},
-        ExpressionAttributeValues={
+    repository(PUBLIC_CACHE).update(
+        {"pk": CACHE_KEY},
+        update_expression="SET figures = :figures, refreshed_at = :at, #ttl = :ttl REMOVE lease_until",
+        expression_names={"#ttl": TTL_ATTRIBUTE},
+        expression_values={
             ":figures": [figure.model_dump(exclude_none=True) for figure in figures],
             ":at": int(now),
             ":ttl": ttl_in(RETAIN_SECONDS),
