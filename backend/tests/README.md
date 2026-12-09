@@ -26,8 +26,8 @@ adding a domain means adding a directory, not editing a list.
 (`DYNAMODB_TABLE_PREFIX=webbpulse-test`) and runs every test inside the
 `dynamodb_resource` fixture from `webbpulse.testing`, which installs fake AWS
 credentials, opens `mock_aws` and clears the package's cached resource on both
-sides. It creates every table from `app.common.db.tables.table_definition` with
-`webbpulse.testing.create_table`, so each test starts with empty tables.
+sides. It creates every `TableSpec` in `app.common.db.tables.ALL_TABLES` with
+`webbpulse.dynamodb.create_tables`, so each test starts with empty tables.
 
 The `client` fixture builds root A, `app.common.composition.app`, which is every
 domain's routers on one application. Both roots come from the one list in

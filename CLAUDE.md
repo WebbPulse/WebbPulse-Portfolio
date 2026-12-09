@@ -78,7 +78,7 @@ PORT=8013 uv run python -m app.domains.public.entrypoint # root B, as deployed
   maps `/work/x` to `/work/x/index.html`; with the staging gate it runs inside
   the gate's function
 - **Code splitting**: the home page is the main chunk; blog, case study and
-  privacy are `lazyPage` chunks in `src/routing/pages.ts`, preloaded by
+  privacy are `lazyWithRecovery` chunks (`@webbpulse/app-shell`) in `src/routing/pages.ts`, preloaded by
   `main.tsx` before hydrating. Case study bodies live in the case study chunk
   (`content/caseStudyBodies.ts`); the main bundle reads `?raw&frontmatter`
   imports, cut by `build/markdownFrontmatter.ts` to frontmatter plus

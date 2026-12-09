@@ -2,9 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { markdownFrontmatter } from './build/markdownFrontmatter.ts';
+import { themeInitScript } from './build/themeInitScript.ts';
 
 export default defineConfig(({ mode, isSsrBuild }) => ({
-  plugins: [react(), tailwindcss(), markdownFrontmatter()],
+  plugins: [react(), tailwindcss(), markdownFrontmatter(), themeInitScript()],
   build: { manifest: !isSsrBuild },
   server: {
     port: 5173,

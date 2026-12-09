@@ -82,21 +82,3 @@ updates:
         applies-to: version-updates
         patterns: ["*"]
         update-types: ["minor", "patch"]
-
-  - package-ecosystem: "terraform"
-    directory: "/terraform"
-    target-branch: "staging"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    cooldown:
-      default-days: 5
-      semver-major-days: 14
-    open-pull-requests-limit: 5
-    allow:
-      - dependency-name: "hashicorp/*"
-    groups:
-      minor-patch:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: ["minor", "patch"]

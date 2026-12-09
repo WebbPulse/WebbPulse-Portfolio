@@ -5,16 +5,34 @@ from typing import Any
 import pytest
 
 from app.common.config import settings
-from app.common.db.client import repository
-from app.common.db.tables import PUBLIC_CACHE, table_definition
+from app.common.db.tables import ALL_TABLES, PUBLIC_CACHE, PUBLIC_CACHE_TABLE, repository
 
 
-def test_table_definition_names_the_table_under_the_prefix() -> None:
-    """The CreateTable spec carries the prefixed physical name and the registry's key schema."""
-    spec = table_definition("webbpulse-staging", PUBLIC_CACHE)
+def test_public_cache_create_request_is_the_deployed_shape() -> None:
+    """The CreateTable request is the on-demand, string-`pk` table under the prefixed name."""
+    assert PUBLIC_CACHE_TABLE.create_table_request("webbpulse-staging") == {
+        "TableName": "webbpulse-staging-public-cache",
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}],
+        "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}],
+    }
 
-    assert spec["TableName"] == "webbpulse-staging-public-cache"
-    assert spec["KeySchema"] == [{"AttributeName": "pk", "KeyType": "HASH"}]
+
+def test_registry_holds_every_table_once() -> None:
+    """The registry lists the public cache table and no logical name twice."""
+    names = [spec.logical_name for spec in ALL_TABLES]
+
+    assert names == [PUBLIC_CACHE]
+
+
+def test_suite_tables_carry_the_ttl(dynamodb_resource: Any) -> None:
+    """The table the suite created from the registry has TTL enabled on `ttl`."""
+    description = dynamodb_resource.meta.client.describe_time_to_live(TableName=f"webbpulse-test-{PUBLIC_CACHE}")[
+        "TimeToLiveDescription"
+    ]
+
+    assert description["TimeToLiveStatus"] == "ENABLED"
+    assert description["AttributeName"] == "ttl"
 
 
 def test_repository_targets_the_configured_prefix() -> None:

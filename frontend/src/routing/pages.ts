@@ -1,23 +1,34 @@
-import { lazyPage, type LazyPage } from './lazyPage';
+import { lazyWithRecovery, type RecoverableLazy } from '@webbpulse/app-shell';
+
+/**
+ * A page split into its own chunk that can be loaded ahead of use. Once
+ * `preload` has resolved it renders synchronously, so a prerendered route
+ * hydrates without suspending; a chunk a deploy has pruned reloads the tab.
+ */
+export type LazyPage = RecoverableLazy<object>;
 
 /** The blog index, split out of the home page bundle. */
-export const BlogListPage = lazyPage(() =>
-  import('../components/sections/BlogList').then((m) => m.BlogList)
+export const BlogListPage: LazyPage = lazyWithRecovery(() =>
+  import('../components/sections/BlogList').then((m) => ({
+    default: m.BlogList,
+  }))
 );
 
 /** A single blog post, split out with the markdown renderer. */
-export const BlogPostPage = lazyPage(() =>
-  import('../components/sections/BlogPost').then((m) => m.BlogPost)
+export const BlogPostPage: LazyPage = lazyWithRecovery(() =>
+  import('../components/sections/BlogPost').then((m) => ({
+    default: m.BlogPost,
+  }))
 );
 
 /** A case study, split out with the markdown renderer. */
-export const CaseStudyPage = lazyPage(() =>
-  import('../pages/CaseStudy').then((m) => m.CaseStudy)
+export const CaseStudyPage: LazyPage = lazyWithRecovery(() =>
+  import('../pages/CaseStudy').then((m) => ({ default: m.CaseStudy }))
 );
 
 /** The privacy policy. */
-export const PrivacyPage = lazyPage(() =>
-  import('../pages/Privacy').then((m) => m.Privacy)
+export const PrivacyPage: LazyPage = lazyWithRecovery(() =>
+  import('../pages/Privacy').then((m) => ({ default: m.Privacy }))
 );
 
 /** Every split page, for the prerender to load before rendering. */

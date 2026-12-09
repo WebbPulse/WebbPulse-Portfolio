@@ -7,8 +7,7 @@ import time
 import httpx
 import pytest
 
-from app.common.db.client import repository
-from app.common.db.tables import PUBLIC_CACHE
+from app.common.db.tables import PUBLIC_CACHE, repository
 from app.domains.public import figures
 
 pytestmark = pytest.mark.api

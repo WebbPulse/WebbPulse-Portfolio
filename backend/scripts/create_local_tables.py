@@ -6,15 +6,20 @@ import sys
 from pathlib import Path
 
 import boto3
-from botocore.exceptions import ClientError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from app.common.db.tables import ALL_TABLES, table_definition  # noqa: E402
+from webbpulse.dynamodb import create_tables  # noqa: E402
+
+from app.common.db.tables import ALL_TABLES  # noqa: E402
 
 
-def parse_args():
-    """Parse the prefix, endpoint and region for the local DynamoDB."""
+def parse_args() -> argparse.Namespace:
+    """Parse the prefix, endpoint and region for the local DynamoDB.
+
+    Returns:
+        The parsed `prefix`, `endpoint_url` and `region`.
+    """
     parser = argparse.ArgumentParser(description="Create DynamoDB tables locally")
     parser.add_argument(
         "--prefix",
@@ -28,42 +33,30 @@ def parse_args():
     return parser.parse_args()
 
 
-def create_tables(prefix, endpoint_url, region):
-    """Create any missing table and enable its TTL attribute.
+def create_local_tables(prefix: str, endpoint_url: str, region: str) -> list[str]:
+    """Create any missing table and enable its TTL attribute against DynamoDB Local.
 
-    Existing tables are left alone, so the script is safe to rerun.
+    Existing tables are left alone, so the script is safe to rerun. An AWS endpoint is
+    refused by `create_tables`, since deployed tables belong to Terraform.
+
+    Args:
+        prefix: The environment's table prefix.
+        endpoint_url: The DynamoDB Local endpoint.
+        region: The region the client signs for.
+
+    Returns:
+        The physical names of the tables this run created.
     """
     os.environ.setdefault("AWS_ACCESS_KEY_ID", "local")
     os.environ.setdefault("AWS_SECRET_ACCESS_KEY", "local")
     client = boto3.client("dynamodb", endpoint_url=endpoint_url, region_name=region)
-    created = []
-    for entity, ttl_attribute in ALL_TABLES:
-        definition = table_definition(prefix, entity)
-        table = definition["TableName"]
-        try:
-            client.create_table(**definition)
-            client.get_waiter("table_exists").wait(TableName=table)
-            created.append(table)
-            print(f"created {table}")
-        except ClientError as error:
-            if error.response["Error"]["Code"] != "ResourceInUseException":
-                raise
-            print(f"exists  {table}")
-        if ttl_attribute is None:
-            continue
-        ttl = client.describe_time_to_live(TableName=table)["TimeToLiveDescription"]
-        if ttl.get("TimeToLiveStatus") not in ("ENABLED", "ENABLING"):
-            client.update_time_to_live(
-                TableName=table,
-                TimeToLiveSpecification={
-                    "Enabled": True,
-                    "AttributeName": ttl_attribute,
-                },
-            )
-            print(f"ttl     {table} ({ttl_attribute})")
+    created = create_tables(client, ALL_TABLES, prefix)
+    for spec in ALL_TABLES:
+        name = spec.table_name(prefix)
+        print(f"{'created' if name in created else 'exists '} {name}")
     return created
 
 
 if __name__ == "__main__":
     args = parse_args()
-    create_tables(args.prefix, args.endpoint_url, args.region)
+    create_local_tables(args.prefix, args.endpoint_url, args.region)
