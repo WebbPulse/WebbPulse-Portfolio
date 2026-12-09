@@ -128,36 +128,31 @@ docker compose --profile domains up --build              # real image under the 
 
 ## Deployment
 
+Follows the global delivery pipeline. Repo-specific facts and deviations:
+
 - Accounts: staging `621554169154`, production `036807648992`, both
   `us-west-2` (the CloudFront cert is in `us-east-1` via a provider alias).
-- Terraform org `WebbPulse`, workspaces `WebbPulse-Portfolio` (`main`) and
-  `WebbPulse-Portfolio-staging` (`staging`). Terraform never ships application
-  code: functions get a placeholder with `ignore_changes` on code attributes
-  and CI updates the code. Custom domains exist only with
+- State lives on the WebbPulse Terraform control plane, workspaces
+  `WebbPulse-Portfolio` and `WebbPulse-Portfolio-staging`. Terraform never
+  ships application code: functions get a placeholder with `ignore_changes` on
+  code attributes and CI updates the code. Custom domains exist only with
   `staging_profile = "full"` and a zone id; `none` refuses to plan, `reduced`
   uses default AWS hostnames.
-
-| Workflow | Trigger | What it does |
-|---|---|---|
-| `ci.yml` | PR to `main`/`staging` | `paths-filter` gates `python-ci.yml@v3` (uv, pytest on moto per domain shard, ruff, pyright, bandit, pip-audit), `typescript-ci.yml@v3` (lint, format check, Vitest with coverage, build) and `e2e-local.yml@v3`. `all-checks-passed` is the required gate and counts a skipped shard as a pass |
-| `deploy-backend.yml` | push to `main`/`staging`, `backend/**` minus tests, e2e, scripts, docs | Calls `lambda-domains-deploy.yml@v3`: builds the image (an existing tag is reused), points the function at its digest, smoke-tests `GET /health`. A `zip` job also builds a Lambda zip via WebbPulse-Artifacts when `LAMBDA_ARTIFACT_BUCKET` is set |
-| `deploy-frontend.yml` | push to `main`/`staging`, `frontend/**` | Calls `spa-deploy.yml@v3`: build, `s3 sync --delete`, CloudFront invalidation |
-| `e2e.yml` | after either deploy completes | Live-gateway e2e suite |
-
+- `deploy-backend.yml` also runs a `zip` job (WebbPulse-Artifacts
+  `python-lambda-zip.yml`) when the Environment sets `LAMBDA_ARTIFACT_BUCKET`.
 - **Path-scoped runs**: `actions/affected-domains@v3` computes the import
   closure of each `app/domains/<name>/entrypoint.py`. In `ci.yml` it narrows
-  pytest shards (lint, typecheck and security still cover the whole backend).
-  In `deploy-backend.yml` the diff base is the head sha of the last successful
+  pytest shards (lint, typecheck and security still cover the whole backend);
+  `all-checks-passed` counts a skipped shard as a pass. In
+  `deploy-backend.yml` the diff base is the head sha of the last successful
   run on the branch, so a partial failure widens the next diff; a change to
   `deploy-backend.yml` rebuilds every domain.
-- Deploys assume `vars.AWS_DEPLOY_ROLE_ARN` via OIDC from the branch's
-  Environment and never wait on Terraform. Environment variables:
-  `AWS_DEPLOY_ROLE_ARN`, `API_BASE_URL` (output `backend_url`, no trailing
-  slash), `FRONTEND_S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`,
-  `LAMBDA_ARTIFACT_BUCKET`. Repository-scoped: `CODEARTIFACT_DOMAIN_OWNER`,
-  `CI_AWS_ROLE_ARN`, and `STAGING_DEPLOY_ENABLED` (a job-level `if` is
-  evaluated before the Environment is selected, so it cannot be an Environment
-  variable).
+- Environment variables: `AWS_DEPLOY_ROLE_ARN`, `API_BASE_URL` (output
+  `backend_url`, no trailing slash), `FRONTEND_S3_BUCKET`,
+  `CLOUDFRONT_DISTRIBUTION_ID`, `LAMBDA_ARTIFACT_BUCKET`. Repository-scoped by
+  necessity: `CODEARTIFACT_DOMAIN_OWNER`, `CI_AWS_ROLE_ARN`, and
+  `STAGING_DEPLOY_ENABLED` (a job-level `if` is evaluated before the
+  Environment is selected).
 - `codeartifact-domain-owner` is a `with:` input to `container-image.yml` but a
   `secrets:` entry to `python-ci.yml`, `typescript-ci.yml` and
   `spa-deploy.yml`. Deliberate; do not copy one caller's line to the other.
@@ -167,7 +162,7 @@ docker compose --profile domains up --build              # real image under the 
 | Where | What |
 | --- | --- |
 | `terraform/env/<environment>.tfvars` | `bootstrap_image_tag`, `manage_spans_log_group`. Loaded via the workspace's `TF_CLI_ARGS_plan` |
-| Workspace variables pushed by WebbPulse-Platform | `environment`, `staging_profile`, `route53_zone_id`, `route53_write_role_arn`, `route53_read_role_arn` (used when `webbpulse_run_phase=plan`), staging gate variables, cloud identity env vars. Never repeat in tfvars |
+| Control plane workspace variables pushed by WebbPulse-Platform | `environment`, `staging_profile`, `route53_zone_id`, `route53_write_role_arn`, `route53_read_role_arn` (used when `webbpulse_run_phase=plan`), staging gate variables, cloud identity env vars. Never repeat in tfvars |
 | `webbpulse-<env>/app` Secrets Manager secret | Empty and unread. Operator keys: `webbpulse-config --secret-id webbpulse-<env>/app secret set <KEY>` |
 
 ## Gotchas
