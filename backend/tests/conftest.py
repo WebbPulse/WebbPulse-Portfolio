@@ -21,10 +21,10 @@ os.environ.pop("DYNAMODB_ENDPOINT_URL", None)
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
-from webbpulse.testing import create_table  # noqa: E402
+from webbpulse.dynamodb import create_tables  # noqa: E402
 
 from app.common.config import settings  # noqa: E402
-from app.common.db.tables import ALL_TABLES, table_definition  # noqa: E402
+from app.common.db.tables import ALL_TABLES  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -35,13 +35,13 @@ if TYPE_CHECKING:
 def create_all_tables(resource: Any, prefix: str = settings.DYNAMODB_TABLE_PREFIX) -> None:
     """Create every table this backend owns from its registry spec, TTL included where there is one.
 
+    moto intercepts the AWS endpoint, so the shared `create_tables` is told AWS is allowed.
+
     Args:
         resource: The mocked DynamoDB service resource to create the tables in.
         prefix: The environment's table prefix.
     """
-    for entity, ttl_attribute in ALL_TABLES:
-        definition = table_definition(prefix, entity)
-        create_table(resource, definition["TableName"], ttl_attribute=ttl_attribute, request=definition)
+    create_tables(resource.meta.client, ALL_TABLES, prefix, wait=False, allow_aws=True)
 
 
 @pytest.fixture(autouse=True)

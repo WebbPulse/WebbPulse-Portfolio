@@ -25,8 +25,7 @@ from pydantic import BaseModel, ValidationError
 from webbpulse.dynamodb import ConditionFailed, now_iso, ttl_in
 
 from app.common.core.logging import logger
-from app.common.db.client import repository
-from app.common.db.tables import PUBLIC_CACHE, TTL_ATTRIBUTE
+from app.common.db.tables import PUBLIC_CACHE, TTL_ATTRIBUTE, repository
 
 CACHE_KEY = "public-figures"
 """The cache table partition key holding the cached figures and the refresh lease."""

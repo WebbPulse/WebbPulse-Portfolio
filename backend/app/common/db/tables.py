@@ -1,49 +1,48 @@
-"""Every DynamoDB table this backend owns, and its CreateTable spec.
+"""Every DynamoDB table this backend owns, and the repository wiring over them.
 
-One registry, so the test suite, the local table script and Terraform describe
-the same shapes.
+One registry of `webbpulse.dynamodb.TableSpec`, so the test suite, the local table
+script and Terraform describe the same shapes.
 """
 
-from typing import Any
+from typing import Final
 
-from webbpulse.dynamodb import table_name
+from webbpulse.dynamodb import KeyAttribute, Repository, TableSpec
 
-PUBLIC_CACHE = "public-cache"
+from ..config import settings
+
+PUBLIC_CACHE: Final = "public-cache"
 """The public domain's cache table, keyed by a string `pk` with a `ttl`. It holds
 computed public data such as the live system figures."""
 
-TTL_ATTRIBUTE = "ttl"
+TTL_ATTRIBUTE: Final = "ttl"
+
+PUBLIC_CACHE_TABLE: Final = TableSpec(
+    PUBLIC_CACHE,
+    partition_key=KeyAttribute("pk"),
+    ttl_attribute=TTL_ATTRIBUTE,
+)
+"""The public cache table's keys and TTL."""
+
+ALL_TABLES: Final[tuple[TableSpec, ...]] = (PUBLIC_CACHE_TABLE,)
+"""Every table this backend owns, in creation order. The suite and the local table
+script pass it to `webbpulse.dynamodb.create_tables`."""
 
 
-def _pk_table(name):
-    """The base spec for a table keyed by a single string `pk`."""
-    return {
-        "TableName": name,
-        "BillingMode": "PAY_PER_REQUEST",
-        "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}],
-        "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}],
-    }
+def repository(entity: str) -> Repository:
+    """The repository for one entity's table, under the configured prefix and endpoint.
 
-
-TABLES = {
-    PUBLIC_CACHE: _pk_table(PUBLIC_CACHE),
-}
-
-ALL_TABLES = ((PUBLIC_CACHE, TTL_ATTRIBUTE),)
-"""Every table this backend owns, in creation order, paired with the TTL attribute it
-enables or `None`. The suite and the local table script walk it."""
-
-
-def table_definition(prefix: str, entity: str) -> dict[str, Any]:
-    """A CreateTable spec for an entity, named for this environment's prefix.
+    The settings are read on every call and the boto3 resource behind it is the package's
+    cached one, keyed by endpoint, so a changed endpoint or prefix takes effect without a reset.
 
     Args:
-        prefix: The environment's table prefix, such as `webbpulse-staging`.
-        entity: The logical table name, a key of `TABLES`.
+        entity: The logical table name of one spec in `ALL_TABLES`.
 
     Returns:
-        A copy of the entity's spec with `TableName` set to the physical name.
+        A repository over the physical table, pointed at DynamoDB Local when
+        `DYNAMODB_ENDPOINT_URL` is set.
     """
-    spec = dict(TABLES[entity])
-    spec["TableName"] = table_name(entity, prefix)
-    return spec
+    return Repository(
+        entity,
+        prefix=settings.DYNAMODB_TABLE_PREFIX,
+        endpoint_url=settings.DYNAMODB_ENDPOINT_URL,
+    )

@@ -5,8 +5,7 @@ DynamoDB path works end to end.
 """
 
 from app.common.core.logging import logger
-from app.common.db.client import repository
-from app.common.db.tables import PUBLIC_CACHE
+from app.common.db.tables import PUBLIC_CACHE, repository
 
 HEALTH_KEY = "health"
 """The partition key the health read asks for. It need not exist."""
