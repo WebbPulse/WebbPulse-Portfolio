@@ -191,8 +191,3 @@ The webbpulse.com company site moved to
 [WebbPulse-Site](https://github.com/WebbPulse/WebbPulse-Site). Its resources were
 forgotten here with `removed` blocks in `terraform/company_site_removed.tf`, not
 destroyed, and are now managed by that repo's workspaces.
-
-## Documentation
-
-- `docs/migration/RETROSPECTIVE.md`: what the per-domain and identity migrations
-  changed, when they landed, and what is still open.
