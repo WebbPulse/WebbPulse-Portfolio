@@ -1,6 +1,6 @@
 module "staging_dns" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-dns"
-  version = "~> 2.39"
+  version = "~> 2.46"
 
   providers = {
     aws        = aws

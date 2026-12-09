@@ -47,6 +47,40 @@ locals {
       ]
     ])
   }
+
+  lambda_domain_runtime_policies = {
+    for name, domain in local.lambda_domains : name => jsonencode({
+      Version = "2012-10-17"
+      Statement = concat(
+        length(local.lambda_domain_write_arns[name]) > 0 ? [
+          {
+            Sid      = "ReadWriteOwnTables"
+            Effect   = "Allow"
+            Action   = local.dynamodb_write_actions
+            Resource = local.lambda_domain_write_arns[name]
+          },
+        ] : [],
+        length(local.lambda_domain_read_arns[name]) > 0 ? [
+          {
+            Sid      = "ReadSharedTables"
+            Effect   = "Allow"
+            Action   = local.dynamodb_read_actions
+            Resource = local.lambda_domain_read_arns[name]
+          },
+        ] : [],
+      )
+    })
+  }
+
+  lambda_shared_environment = {
+    DYNAMODB_TABLE_PREFIX = local.prefix
+    ENVIRONMENT           = var.environment
+    CORS_ORIGINS          = local.cors_origins
+    LOG_LEVEL             = "INFO"
+
+    WEBBPULSE_OTEL_SAMPLE_RATIO        = var.environment == "production" ? "0.1" : "1.0"
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT = "https://xray.${var.aws_region}.amazonaws.com/v1/traces"
+  }
 }
 
 variable "bootstrap_image_tag" {
@@ -63,7 +97,7 @@ module "lambda_domain" {
   for_each = local.lambda_domains
 
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/lambda-function"
-  version = "~> 2.39"
+  version = "~> 2.46"
 
   function_name = "${local.prefix}-${each.key}"
   role_name     = "${local.prefix}-${each.key}-lambda"
@@ -79,16 +113,9 @@ module "lambda_domain" {
     image_uri = "${module.registry.repository_urls[each.key]}:${var.bootstrap_image_tag}"
   }
 
-  environment_variables = {
-    DYNAMODB_TABLE_PREFIX = local.prefix
-    ENVIRONMENT           = var.environment
-    SERVICE_NAME          = "webbpulse-portfolio-${each.key}"
-    CORS_ORIGINS          = local.cors_origins
-    LOG_LEVEL             = "INFO"
-
-    WEBBPULSE_OTEL_SAMPLE_RATIO        = var.environment == "production" ? "0.1" : "1.0"
-    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT = "https://xray.${var.aws_region}.amazonaws.com/v1/traces"
-  }
+  environment_variables = merge(local.lambda_shared_environment, {
+    SERVICE_NAME = "webbpulse-portfolio-${each.key}"
+  })
 
   log_retention_days           = 7
   log_format                   = "JSON"
@@ -109,25 +136,5 @@ resource "aws_iam_role_policy" "lambda_domain" {
   name = "${each.key}-runtime"
   role = module.lambda_domain[each.key].role_id
 
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = concat(
-      length(local.lambda_domain_write_arns[each.key]) > 0 ? [
-        {
-          Sid      = "ReadWriteOwnTables"
-          Effect   = "Allow"
-          Action   = local.dynamodb_write_actions
-          Resource = local.lambda_domain_write_arns[each.key]
-        },
-      ] : [],
-      length(local.lambda_domain_read_arns[each.key]) > 0 ? [
-        {
-          Sid      = "ReadSharedTables"
-          Effect   = "Allow"
-          Action   = local.dynamodb_read_actions
-          Resource = local.lambda_domain_read_arns[each.key]
-        },
-      ] : [],
-    )
-  })
+  policy = local.lambda_domain_runtime_policies[each.key]
 }

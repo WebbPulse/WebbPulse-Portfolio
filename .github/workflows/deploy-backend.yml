@@ -107,3 +107,76 @@ jobs:
       lockfile: backend/uv.lock
       upgrade-packages: webbpulse
       aws-region: us-west-2
+
+  publish-zip:
+    name: Publish the zip to the API function
+    needs: [zip-gate, zip]
+    if: needs.zip-gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ needs.zip-gate.outputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@cbe3b392738ccf3f987d68400dafcf4b0624a56c # v6.2.4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-west-2
+
+      - name: Seed the bootstrap zip the function is created from
+        env:
+          BUCKET: ${{ needs.zip.outputs.s3-bucket }}
+          KEY: ${{ needs.zip.outputs.s3-key }}
+          BOOTSTRAP_KEY: lambda/webbpulse-portfolio-api/bootstrap.zip
+        run: |
+          set -euo pipefail
+          HEAD_ERR=$(mktemp)
+          if aws s3api head-object --bucket "$BUCKET" --key "$BOOTSTRAP_KEY" > /dev/null 2> "$HEAD_ERR"; then
+            echo "s3://${BUCKET}/${BOOTSTRAP_KEY} already exists, so it is left as it is."
+          elif grep -q -E "Not Found|404" "$HEAD_ERR"; then
+            aws s3api copy-object --bucket "$BUCKET" --key "$BOOTSTRAP_KEY" \
+              --copy-source "${BUCKET}/${KEY}" > /dev/null
+            echo "Seeded s3://${BUCKET}/${BOOTSTRAP_KEY} from ${KEY}."
+          else
+            cat "$HEAD_ERR" >&2
+            exit 1
+          fi
+
+      - name: Publish the zip and move the live alias
+        env:
+          FUNCTION_NAME: webbpulse-${{ needs.zip-gate.outputs.environment }}-api
+          ALIAS: live
+          BUCKET: ${{ needs.zip.outputs.s3-bucket }}
+          KEY: ${{ needs.zip.outputs.s3-key }}
+          OBJECT_VERSION: ${{ needs.zip.outputs.s3-object-version }}
+        run: |
+          set -euo pipefail
+          GET_ERR=$(mktemp)
+          if ! aws lambda get-function-configuration --function-name "$FUNCTION_NAME" > /dev/null 2> "$GET_ERR"; then
+            if grep -q -E "ResourceNotFoundException|AccessDeniedException" "$GET_ERR"; then
+              echo "::warning::${FUNCTION_NAME} is not provisioned yet, or the deploy role does not yet carry its deploy policy. Nothing is published; Terraform creates it from the bootstrap zip, and the next deploy publishes."
+              exit 0
+            fi
+            cat "$GET_ERR" >&2
+            exit 1
+          fi
+          VERSION_ARGS=()
+          if [ -n "$OBJECT_VERSION" ]; then
+            VERSION_ARGS=(--s3-object-version "$OBJECT_VERSION")
+          fi
+          VERSION=$(aws lambda update-function-code --function-name "$FUNCTION_NAME" \
+            --s3-bucket "$BUCKET" --s3-key "$KEY" "${VERSION_ARGS[@]}" \
+            --publish --query Version --output text)
+          aws lambda wait published-version-active --function-name "$FUNCTION_NAME" --qualifier "$VERSION"
+          aws lambda update-alias --function-name "$FUNCTION_NAME" --name "$ALIAS" \
+            --function-version "$VERSION" > /dev/null
+          echo "${FUNCTION_NAME}:${ALIAS} -> ${VERSION} (s3://${BUCKET}/${KEY})"
+          {
+            echo "### ${FUNCTION_NAME}"
+            echo ""
+            echo "| Alias | Version | Object |"
+            echo "| --- | --- | --- |"
+            echo "| \`${ALIAS}\` | ${VERSION} | \`s3://${BUCKET}/${KEY}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
