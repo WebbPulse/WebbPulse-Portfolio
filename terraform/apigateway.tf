@@ -5,18 +5,23 @@ locals {
 module "api" {
   source = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/http-api"
 
-  version = "~> 2.39"
+  version = "~> 2.46"
 
   name = "${local.prefix}-api"
 
-  integrations = {
-    for name in local.routed_lambda_domains : name => {
-      lambda_function_name = module.lambda_domain[name].function_name
-      lambda_invoke_arn    = module.lambda_domain[name].invoke_arn
+  integrations = merge(
+    {
+      for name in local.routed_lambda_domains : name => {
+        lambda_function_name = module.lambda_domain[name].function_name
+        lambda_invoke_arn    = module.lambda_domain[name].invoke_arn
 
-      lambda_permission_statement_id = "AllowAPIGatewayInvoke-${name}"
-    }
-  }
+        lambda_permission_statement_id = "AllowAPIGatewayInvoke-${name}"
+      }
+    },
+    {
+      api = module.api_lambda.http_api_integration
+    },
+  )
 
   default_integration = null
 
