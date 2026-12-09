@@ -184,11 +184,19 @@ jobs:
     permissions:
       contents: read
 
+  terraform-lint:
+    name: Terraform lint
+    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@668bf4aa8351450b62b1b0b4f64efd6365db5958 # v3.42.0
+    permissions:
+      contents: read
+    with:
+      working-directories: terraform
+
   all-checks-passed:
     name: all-checks-passed
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [changes, affected, backend, frontend, e2e-local, workflow-lint, dependency-pins]
+    needs: [changes, affected, backend, frontend, e2e-local, workflow-lint, dependency-pins, terraform-lint]
     if: always()
     steps:
       - name: Fail unless every upstream job succeeded or was skipped
