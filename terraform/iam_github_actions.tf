@@ -33,13 +33,6 @@ locals {
     "arn:aws:codeartifact:${var.aws_region}:${local.artifacts_account_id}:package/webbpulse/${name}/*"
   ]
 
-  shared_base_image_repository_arn = "arn:aws:ecr:${var.aws_region}:${local.artifacts_account_id}:repository/webbpulse/python-lambda-base"
-
-  lambda_domain_function_arns = [
-    for name in sort(keys(local.lambda_domains)) :
-    "arn:aws:lambda:${var.aws_region}:${data.aws_caller_identity.current.account_id}:function:${local.prefix}-${name}"
-  ]
-
   github_actions_codeartifact_statements = [
     {
       sid       = "CodeArtifactToken"
@@ -105,46 +98,8 @@ module "github_actions_role" {
 
   policy_statements = concat([
     {
-      actions = [
-        "lambda:UpdateFunctionCode",
-        "lambda:GetFunction",
-        "lambda:GetFunctionConfiguration",
-        "lambda:PublishVersion",
-      ]
-      resources = local.lambda_domain_function_arns
-    },
-    {
       actions   = ["lambda:InvokeFunction"]
-      resources = concat(local.lambda_domain_function_arns, [module.api_lambda.alias_arn])
-    },
-    {
-      sid       = "EcrAuth"
-      actions   = ["ecr:GetAuthorizationToken"]
-      resources = ["*"]
-    },
-    {
-      sid = "EcrPushDomainImages"
-      actions = [
-        "ecr:BatchCheckLayerAvailability",
-        "ecr:InitiateLayerUpload",
-        "ecr:UploadLayerPart",
-        "ecr:CompleteLayerUpload",
-        "ecr:PutImage",
-        "ecr:BatchGetImage",
-        "ecr:GetDownloadUrlForLayer",
-        "ecr:GetRepositoryPolicy",
-        "ecr:SetRepositoryPolicy",
-      ]
-      resources = module.registry.repository_arns_list
-    },
-    {
-      sid = "SharedBaseImagePull"
-      actions = [
-        "ecr:BatchGetImage",
-        "ecr:DescribeImages",
-        "ecr:GetDownloadUrlForLayer",
-      ]
-      resources = [local.shared_base_image_repository_arn]
+      resources = [module.api_lambda.alias_arn]
     },
   ], local.github_actions_codeartifact_statements, flatten(module.staging_access_gate[*].ci_reader_policy_statements), local.github_actions_e2e_statements, local.github_actions_lambda_artifact_statements)
 

@@ -6,6 +6,8 @@ module "registry" {
 
   keep_last_tagged_images = 3
 
+  force_delete = true
+
   repositories = {
     public = {}
   }
