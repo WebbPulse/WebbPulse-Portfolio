@@ -53,14 +53,14 @@ def test_the_terraform_file_is_where_the_test_thinks_it_is():
     assert APIGATEWAY_TF.is_file(), APIGATEWAY_TF
 
 
-def test_public_is_the_only_integration():
-    """Every route key goes to the public function; no other domain is deployed."""
-    assert set(gateway_route_keys()) == {"public"}
+def test_api_is_the_only_routed_integration():
+    """Every route key goes to the zip API function's live alias, none to the image function."""
+    assert set(gateway_route_keys()) == {"api"}
 
 
-def test_public_route_keys_are_the_three_literal_paths():
-    """The public integration is wired to exactly its three literal paths."""
-    assert gateway_route_keys()["public"] == {
+def test_api_route_keys_are_the_three_literal_paths():
+    """The api integration is wired to exactly the public domain's three literal paths."""
+    assert gateway_route_keys()["api"] == {
         "GET /health",
         "GET /",
         "GET /api/v1/public/figures",
@@ -69,11 +69,11 @@ def test_public_route_keys_are_the_three_literal_paths():
 
 def test_route_keys_and_served_routes_are_the_same_set():
     """No served route falls through, and no key points at a path the function would 404."""
-    assert gateway_route_keys()["public"] == public_method_paths()
+    assert gateway_route_keys()["api"] == public_method_paths()
 
 
 def test_routed_domains_list_only_public():
-    """`local.routed_lambda_domains` gates the integrations map."""
+    """`local.routed_lambda_domains` keeps the image function's integration until it is removed."""
     match = COLLECTION_LIST.search(_terraform_source())
     assert match is not None and match.group("name") == "routed_lambda_domains"
     assert re.findall(r'"([^"]+)"', match.group("body")) == ["public"]
@@ -81,7 +81,7 @@ def test_routed_domains_list_only_public():
 
 def test_no_route_key_ends_in_a_slash():
     """API Gateway rejects a route key whose path ends in a slash."""
-    for key in gateway_route_keys()["public"]:
+    for key in gateway_route_keys()["api"]:
         key_path = key.split(" ", 1)[1]
         assert key_path == "/" or not key_path.endswith("/"), key
 
