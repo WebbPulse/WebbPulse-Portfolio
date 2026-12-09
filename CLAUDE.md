@@ -46,7 +46,8 @@ docker compose --profile domains up --build              # real image under the 
   `terraform validate`.
 - **Docstrings.** Python: Google style. TypeScript: TSDoc. Terraform: a
   `description` on every variable and output.
-- **Typing target.** Python: pyright `strict`, everything annotated. Today
+- **Typing target.** Python: pyright `standard` is the intended level; don't
+  raise it, write precisely typed code per the global typing standard.
   `backend/pyrightconfig.json` is `standard`, excludes `tests/`, and downgrades
   optional-access and general type issues to warnings. TypeScript: `strict` and
   `noUncheckedIndexedAccess`, both already on through the
