@@ -3,7 +3,7 @@ module "staging_access_gate" {
 
   source = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/staging-access-gate"
 
-  version = "~> 2.50"
+  version = "2.51.0"
 
   name           = local.prefix
   cookie_domain  = local.domain
