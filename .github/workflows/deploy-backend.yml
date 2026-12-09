@@ -72,7 +72,6 @@ jobs:
       handler: run.sh
       import-target: app.domains.public.entrypoint
       lockfile: backend/uv.lock
-      upgrade-packages: webbpulse
       seed-bootstrap-key: lambda/webbpulse-portfolio-api/bootstrap.zip
       aws-region: us-west-2
 
