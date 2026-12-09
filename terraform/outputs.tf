@@ -83,16 +83,6 @@ output "github_actions_ci_role_arn" {
   value       = module.github_actions_ci_role.role_arn
 }
 
-output "domain_lambda_function_names" {
-  description = "Lambda function name keyed by domain, used to build the function-image map for UpdateFunctionCode"
-  value       = { for name, fn in module.lambda_domain : name => fn.function_name }
-}
-
-output "domain_lambda_log_group_names" {
-  description = "CloudWatch log group name keyed by domain, read by the error metric filters and by responders"
-  value       = { for name, fn in module.lambda_domain : name => fn.log_group_name }
-}
-
 output "e2e_gate_signing_key_ssm_parameter_name" {
   description = "SSM SecureString holding the gate's CloudFront cookie signing key, set as the E2E_GATE_SIGNING_KEY_SSM_PARAMETER environment variable. Null when the gate is off"
   value       = one(module.staging_access_gate[*].signing_key_ssm_parameter_name)
