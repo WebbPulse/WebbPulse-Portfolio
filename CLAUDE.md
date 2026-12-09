@@ -102,10 +102,10 @@ PORT=8013 uv run python -m app.domains.public.entrypoint # root B, as deployed
   The zip is `backend/app` plus `backend/run.sh`, built by `deploy-backend.yml`.
   No handler and no Mangum: the Lambda Web Adapter layer execs `run.sh`, which
   runs `app.domains.public.entrypoint`, and turns each invoke into HTTP against
-  `127.0.0.1:8080`. The old image function `webbpulse-<env>-public`, its ECR
-  repository and the `public` integration stay deployed, unrouted, for
-  rollback until PLAT-129 step 6 removes them; nothing builds or deploys the
-  image any more. `wiring.py` keeps the shared
+  `127.0.0.1:8080`. The old image function `webbpulse-<env>-public` and its
+  `public` integration are gone; only its ECR repository remains,
+  set to `force_delete`, until the PLAT-129 follow-up destroys it. `wiring.py`
+  keeps the shared
   `webbpulse.composition` registry shape; another domain is one more row and
   entrypoint. Root A (`app/common/composition/app.py`) is never deployed
 - **Routes**: `GET /`, `GET /health` (reads the cache table, 503 on failure),
@@ -167,7 +167,7 @@ Follows the global delivery pipeline. Repo-specific facts and deviations:
 
 | Where | What |
 | --- | --- |
-| `terraform/env/<environment>.tfvars` | `bootstrap_image_tag`, `manage_spans_log_group`. Loaded via the workspace's `TF_CLI_ARGS_plan` |
+| `terraform/env/<environment>.tfvars` | `bootstrap_artifact_s3_key`, `manage_spans_log_group`. Loaded via the workspace's `TF_CLI_ARGS_plan` |
 | Control plane workspace variables pushed by WebbPulse-Platform | `environment`, `staging_profile`, `route53_zone_id`, `route53_write_role_arn`, `route53_read_role_arn` (used when `webbpulse_run_phase=plan`), staging gate variables, cloud identity env vars. Never repeat in tfvars |
 | `webbpulse-<env>/app` Secrets Manager secret | Empty and unread. Operator keys: `webbpulse-config --secret-id webbpulse-<env>/app secret set <KEY>` |
 

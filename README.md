@@ -139,7 +139,7 @@ Parts of the stack come from `terraform.webbpulse.com/WebbPulse/platform-modules
 | `staging-dns` | The `staging.portfolio.webbpulse.com` child zone and its NS delegation; a no-op in production (`route53.tf`) |
 | `http-api` | The HTTP API, `$default` stage, integrations, routes, access log group, custom domain (`apigateway.tf`) |
 | `staging-access-gate` | Cognito, the login Lambda, signed-cookie key group, viewer-request function, origin-verify secret, HTTP API authorizer (`staging_access_gate.tf`) |
-| `ecr-repository` | The retired image function's repository, kept for rollback until it is torn down (`ecr.tf`) |
+| `ecr-repository` | The retired image function's repository, set to `force_delete` so the PLAT-129 follow-up can destroy it with its images (`ecr.tf`) |
 
 The ACM certificates (`acm.tf`) and the site and `api` alias records
 (`route53.tf`) stay hand-written, because a module has one `aws` provider and
