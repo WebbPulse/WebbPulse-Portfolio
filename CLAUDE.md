@@ -53,8 +53,8 @@ docker compose --profile domains up --build              # real image under the 
   `noUncheckedIndexedAccess`, both already on through the
   `@webbpulse/tsconfig` base preset (plus `exactOptionalPropertyTypes`).
 - **Lint target.** Ruff from `ALL`; today `pyproject.toml` selects only
-  `E`, `F`, `I`. ESLint `strict-type-checked` + `stylistic-type-checked`; today
-  `@webbpulse/eslint-config` extends `recommendedTypeChecked`.
+  `E`, `F`, `I`. ESLint `recommendedTypeChecked` is the expected
+  level, which `@webbpulse/eslint-config` extends.
 - **Content rules.** No em dashes in AWS resource names, descriptions or site
   copy. Management addresses (DMARC, contact forms) use `tyler@webbpulse.com`.
 
