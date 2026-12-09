@@ -180,3 +180,40 @@ jobs:
             echo "| --- | --- | --- |"
             echo "| \`${ALIAS}\` | ${VERSION} | \`s3://${BUCKET}/${KEY}\` |"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke the live alias with GET /health
+        env:
+          FUNCTION_NAME: webbpulse-${{ needs.zip-gate.outputs.environment }}-api
+          ALIAS: live
+          SMOKE_USER_AGENT: webbpulse-deploy-smoke
+        run: |
+          set -euo pipefail
+          jq -n --arg agent "$SMOKE_USER_AGENT" '{
+            version: "2.0", routeKey: "GET /health", rawPath: "/health", rawQueryString: "",
+            headers: {accept: "application/json", host: "smoke.invoke.local", "user-agent": $agent},
+            requestContext: {
+              accountId: "anonymous", apiId: "smoke", domainName: "smoke.invoke.local",
+              http: {method: "GET", path: "/health", protocol: "HTTP/1.1", sourceIp: "127.0.0.1", userAgent: $agent},
+              requestId: "smoke", routeKey: "GET /health", stage: "$default",
+              time: "01/Jan/2026:00:00:00 +0000", timeEpoch: 1767225600000
+            },
+            isBase64Encoded: false
+          }' > event.json
+          INVOKE_ERR=$(mktemp)
+          if ! aws lambda invoke --function-name "$FUNCTION_NAME" --qualifier "$ALIAS" \
+            --cli-binary-format raw-in-base64-out --payload file://event.json \
+            --cli-read-timeout 60 response.json > /dev/null 2> "$INVOKE_ERR"; then
+            if grep -q -E "ResourceNotFoundException|AccessDeniedException" "$INVOKE_ERR"; then
+              echo "::warning::${FUNCTION_NAME}:${ALIAS} is not provisioned yet, or the deploy role cannot invoke it yet. The smoke is skipped."
+              exit 0
+            fi
+            cat "$INVOKE_ERR" >&2
+            exit 1
+          fi
+          STATUS=$(jq -r '.statusCode // "missing"' response.json 2> /dev/null || echo unparseable)
+          if [ "$STATUS" != "200" ]; then
+            echo "${FUNCTION_NAME}:${ALIAS} answered GET /health with ${STATUS}, expected 200."
+            cat response.json
+            exit 1
+          fi
+          echo "${FUNCTION_NAME}:${ALIAS} answered GET /health with 200."

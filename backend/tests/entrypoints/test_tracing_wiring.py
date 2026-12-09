@@ -45,7 +45,12 @@ def test_instrumenting_a_built_domain_app_again_warns(domain, caplog):
 
 @pytest.mark.parametrize("domain", sorted(DOMAIN_NAMES))
 def test_instrumenting_a_domain_app_installs_the_flush_wrapper_once(domain):
-    """One wrapper after one call, and still one after a second call."""
+    """One wrapper around the unwrapped stack after one call, and still one after a second call.
+
+    The wrapper is identified against an unwrapped build rather than by class name,
+    because the class is private to webbpulse and has been renamed between releases.
+    """
+    unwrapped = type(build_domain_app(domain).build_middleware_stack())
     app = build_domain_app(domain)
     assert not getattr(app, FLUSH_WRAPPED_ATTR, False), (
         "the per-request flush wrapper is for Lambda, and the suite is not Lambda"
@@ -55,13 +60,13 @@ def test_instrumenting_a_domain_app_installs_the_flush_wrapper_once(domain):
     assert getattr(app, FLUSH_WRAPPED_ATTR, False)
 
     stack = app.build_middleware_stack()
-    assert type(stack).__name__ == "_FlushTracingASGIMiddleware"
-    assert type(stack.app).__name__ != "_FlushTracingASGIMiddleware"
+    assert type(stack) is not unwrapped
+    assert type(stack.app) is unwrapped
 
     instrument_fastapi(app, flush_per_request=True)
     restack = app.build_middleware_stack()
-    assert type(restack).__name__ == "_FlushTracingASGIMiddleware"
-    assert type(restack.app).__name__ != "_FlushTracingASGIMiddleware"
+    assert type(restack) is type(stack)
+    assert type(restack.app) is unwrapped
 
 
 def test_the_flush_wrapper_is_off_when_not_running_under_lambda(monkeypatch):
