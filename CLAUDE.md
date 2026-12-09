@@ -102,10 +102,7 @@ PORT=8013 uv run python -m app.domains.public.entrypoint # root B, as deployed
   The zip is `backend/app` plus `backend/run.sh`, built by `deploy-backend.yml`.
   No handler and no Mangum: the Lambda Web Adapter layer execs `run.sh`, which
   runs `app.domains.public.entrypoint`, and turns each invoke into HTTP against
-  `127.0.0.1:8080`. The old image function `webbpulse-<env>-public` and its
-  `public` integration are gone; only its ECR repository remains,
-  set to `force_delete`, until the PLAT-129 follow-up destroys it. `wiring.py`
-  keeps the shared
+  `127.0.0.1:8080`. `wiring.py` keeps the shared
   `webbpulse.composition` registry shape; another domain is one more row and
   entrypoint. Root A (`app/common/composition/app.py`) is never deployed
 - **Routes**: `GET /`, `GET /health` (reads the cache table, 503 on failure),

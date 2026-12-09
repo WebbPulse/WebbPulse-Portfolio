@@ -15,7 +15,7 @@ ROUTE_ENTRY = re.compile(
     r'\s*\{\s*integration\s*=\s*"(?P<integration>[^"]+)"'
 )
 
-COLLECTION_LIST = re.compile(r"^\s*(?P<name>\w+)\s*=\s*\[(?P<body>[^\]]*)\]", re.MULTILINE)
+INTEGRATIONS_BLOCK = re.compile(r"^\s*integrations\s*=\s*\{(?P<body>[^}]*)\}", re.MULTILINE)
 
 
 def _terraform_source() -> str:
@@ -72,11 +72,12 @@ def test_route_keys_and_served_routes_are_the_same_set():
     assert gateway_route_keys()["api"] == public_method_paths()
 
 
-def test_routed_domains_list_only_public():
-    """`local.routed_lambda_domains` keeps the image function's integration until it is removed."""
-    match = COLLECTION_LIST.search(_terraform_source())
-    assert match is not None and match.group("name") == "routed_lambda_domains"
-    assert re.findall(r'"([^"]+)"', match.group("body")) == ["public"]
+def test_the_gateway_declares_only_the_zip_api_integration():
+    """The image function's integration is gone; the only integration is the zip API's live alias."""
+    match = INTEGRATIONS_BLOCK.search(_strip_comments(_terraform_source()))
+    assert match is not None
+    assert re.findall(r"^\s*(\w+)\s*=", match.group("body"), re.MULTILINE) == ["api"]
+    assert "module.api_lambda.http_api_integration" in match.group("body")
 
 
 def test_no_route_key_ends_in_a_slash():
