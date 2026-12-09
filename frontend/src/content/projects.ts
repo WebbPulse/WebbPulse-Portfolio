@@ -136,6 +136,34 @@ export const projects: Project[] = [
     created_at: '2026-05-10T02:32:47.872204Z',
   },
   {
+    id: 8,
+    slug: 'omnissiah',
+    summary:
+      'An event-driven orchestrator that gives each project in an issue tracker its own durable AI subject-matter expert, built in Python on the Claude Agent SDK. In development.',
+    facts: [
+      { label: 'Status', value: 'In development' },
+      { label: 'Agents', value: 'One long-lived Claude agent per scope' },
+      { label: 'Adapters', value: 'Standupless, Linear, GitHub' },
+      { label: 'Modes', value: 'Local Claude login or serverless AWS' },
+    ],
+    title: 'Omnissiah',
+    description:
+      "Omnissiah is an event-driven orchestrator that gives each project in an issue tracker its own durable AI subject-matter expert. Each expert is one long-lived Claude agent that owns a scope: a tracker project plus the repository paths that belong to it. It wakes when something in its scope changes: a ticket enters scope, someone comments or mentions it, a review lands on its pull request, or CI fails. It works the ticket, opens and reviews pull requests through its own GitHub App identity, and asks the experts who own other parts of the codebase to sign off on cross-boundary changes. The tracker and a resumed agent session are its only durable state, so everything it decides is written where people can read and override it. It is written in Python on the Claude Agent SDK, with adapters for Standupless, Linear and GitHub. Event dedup, per-agent locking, traffic shaping and timed re-wakes all sit behind small typed interfaces. The same code is built to run in two modes: locally on a developer's own Claude login, or in the cloud on AWS. The cloud mode is serverless, with Bedrock and no always-on servers.",
+    image: '/projects/omnissiah.svg',
+    technologies: [
+      'Python',
+      'Claude Agent SDK',
+      'GitHub App',
+      'Standupless',
+      'Linear',
+      'Amazon Bedrock',
+    ],
+    github_url: 'https://github.com/WebbPulse/Omnissiah',
+    featured: true,
+    display_order: 4,
+    created_at: '2026-12-08T00:00:00Z',
+  },
+  {
     id: 3,
     slug: 'webbpulse-inventory-management',
     title: 'WebbPulse Inventory Management',
@@ -152,7 +180,7 @@ export const projects: Project[] = [
     ],
     github_url: 'https://github.com/WebbPulse/WebbPulse-Inventory-Management',
     featured: true,
-    display_order: 4,
+    display_order: 5,
     created_at: '2026-05-10T03:08:58.344075Z',
   },
   {
