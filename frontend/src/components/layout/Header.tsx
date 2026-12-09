@@ -1,14 +1,15 @@
 import type React from 'react';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { NavigationItem } from '../../types';
-import { useClientValue, useTheme } from '../../hooks';
+import { lazyWithRecovery } from '@webbpulse/app-shell';
+import { useTheme } from '@webbpulse/app-shell/theme';
+import { useClientValue } from '../../hooks';
+import { themeStore } from '../../theme';
 import { SITE_NAV } from './nav';
 
-/** Loads the command menu chunk. */
-const loadCommandMenu = () => import('./CommandMenu');
-
-const CommandMenu = lazy(loadCommandMenu);
+/** The command menu, split into its own chunk and loaded on first intent. */
+const CommandMenu = lazyWithRecovery(() => import('./CommandMenu'));
 
 interface HeaderProps {
   navigationItems?: NavigationItem[];
@@ -73,7 +74,7 @@ const ThemeGlyph: React.FC = () => (
 const Header: React.FC<HeaderProps> = ({ navigationItems = SITE_NAV }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { resolved: theme, toggle: toggleTheme } = useTheme(themeStore);
   const apple = useClientValue(isApplePlatform, false);
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -163,8 +164,8 @@ const Header: React.FC<HeaderProps> = ({ navigationItems = SITE_NAV }) => {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            onPointerEnter={() => void loadCommandMenu()}
-            onFocus={() => void loadCommandMenu()}
+            onPointerEnter={() => void CommandMenu.preload()}
+            onFocus={() => void CommandMenu.preload()}
             aria-haspopup="dialog"
             aria-label="Open command menu"
             className="flex h-8 items-center gap-2 border border-line px-2 text-ink-muted transition-colors hover:border-line-strong hover:text-ink"

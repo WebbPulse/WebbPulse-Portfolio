@@ -1,13 +1,28 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Link, Route, Routes } from 'react-router-dom';
 import ErrorBoundary from './ErrorBoundary';
 
-/** A child that throws on its first render pass. */
+const SECRET = 'internal detail that must not leak';
+
+/** A child that always throws an ordinary error. */
 function Boom(): React.ReactNode {
-  throw new Error('boom');
+  throw new Error(SECRET);
 }
 
+/** A child that throws what a browser reports for a pruned chunk. */
+function StaleChunk(): React.ReactNode {
+  throw new TypeError(
+    'Failed to fetch dynamically imported module: /assets/BlogList-old.js'
+  );
+}
+
+/**
+ * Renders the boundary inside a router at `/`.
+ *
+ * @param children - What the boundary guards.
+ * @returns The render result.
+ */
 function renderBoundary(children: React.ReactNode) {
   return render(
     <MemoryRouter>
@@ -19,6 +34,7 @@ function renderBoundary(children: React.ReactNode) {
 describe('ErrorBoundary', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
+    window.sessionStorage.clear();
   });
 
   afterEach(() => {
@@ -41,6 +57,12 @@ describe('ErrorBoundary', () => {
     ).toBeInTheDocument();
   });
 
+  it('never renders the error message', () => {
+    renderBoundary(<Boom />);
+
+    expect(screen.queryByText(SECRET, { exact: false })).toBeNull();
+  });
+
   it('offers a reload button and a link back to home', () => {
     renderBoundary(<Boom />);
 
@@ -58,8 +80,38 @@ describe('ErrorBoundary', () => {
 
     expect(console.error).toHaveBeenCalledWith(
       'Unhandled render error',
-      expect.objectContaining({ message: 'boom' }),
+      expect.objectContaining({ message: SECRET }),
       expect.anything()
     );
+  });
+
+  it('recovers when the visitor navigates away from the broken page', () => {
+    render(
+      <MemoryRouter initialEntries={['/broken']}>
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/broken" element={<Boom />} />
+            <Route path="/" element={<p>home page</p>} />
+          </Routes>
+        </ErrorBoundary>
+        <Link to="/">outside link</Link>
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('outside link'));
+
+    expect(screen.getByText('home page')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('shows a reloading notice instead of an error for a stale chunk', () => {
+    renderBoundary(<StaleChunk />);
+
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: /loading the latest version/i })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

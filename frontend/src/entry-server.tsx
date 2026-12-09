@@ -11,8 +11,8 @@ import {
   LAZY_PAGES,
   PrivacyPage,
   lazyPageFor,
+  type LazyPage,
 } from './routing/pages';
-import type { LazyPage } from './routing/lazyPage';
 import {
   DocumentMetaSink,
   SITE_ORIGIN,

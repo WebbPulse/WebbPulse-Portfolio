@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
+import { installChunkRecovery } from '@webbpulse/app-shell';
 import App from './App.tsx';
 import { preloadPageFor } from './routing/pages';
 
@@ -28,4 +29,5 @@ function start(): void {
   }
 }
 
+installChunkRecovery();
 preloadPageFor(window.location.pathname).then(start, start);
