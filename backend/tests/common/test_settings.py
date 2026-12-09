@@ -2,17 +2,64 @@
 
 import pytest
 
-from app.common.config import Settings
+from app.common.config import LOCALHOST_ORIGINS, Settings
+
+PRODUCTION_ORIGIN = "https://portfolio.webbpulse.com"
+STAGING_ORIGIN = "https://staging.portfolio.webbpulse.com"
 
 
 @pytest.mark.unit
-def test_cors_origins_include_localhost(monkeypatch):
-    """The configured origins are kept and localhost is always added."""
-    monkeypatch.setenv("CORS_ORIGINS", "https://portfolio.webbpulse.com, https://staging.portfolio.webbpulse.com")
-    settings = Settings(_env_file=None)
-    assert "https://portfolio.webbpulse.com" in settings.CORS_ORIGINS
-    assert "https://staging.portfolio.webbpulse.com" in settings.CORS_ORIGINS
-    assert any(origin.startswith("http://localhost") for origin in settings.CORS_ORIGINS)
+@pytest.mark.parametrize("raw", ["development", "dev", "local"])
+def test_explicitly_local_environment_adds_the_localhost_origins(monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
+    """An explicit local spelling keeps the configured origins and adds every localhost one.
+
+    Args:
+        monkeypatch: Sets the environment variables.
+        raw: The local spelling under test.
+    """
+    monkeypatch.setenv("ENVIRONMENT", raw)
+    monkeypatch.setenv("CORS_ORIGINS", f"{PRODUCTION_ORIGIN}, {STAGING_ORIGIN}")
+    origins = Settings(_env_file=None).cors_allow_origins
+    assert PRODUCTION_ORIGIN in origins
+    assert STAGING_ORIGIN in origins
+    assert set(LOCALHOST_ORIGINS) <= set(origins)
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("raw", ["staging", "production", "prod", "test", "whatever"])
+def test_other_environments_keep_only_the_configured_origins(monkeypatch: pytest.MonkeyPatch, raw: str) -> None:
+    """Deployed, test and unrecognised environments allow exactly the configured origins.
+
+    Args:
+        monkeypatch: Sets the environment variables.
+        raw: The environment spelling under test.
+    """
+    monkeypatch.setenv("ENVIRONMENT", raw)
+    monkeypatch.setenv("CORS_ORIGINS", PRODUCTION_ORIGIN)
+    assert Settings(_env_file=None).cors_allow_origins == [PRODUCTION_ORIGIN]
+
+
+@pytest.mark.unit
+def test_cors_origins_accept_a_json_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A JSON list of origins parses the same as the comma separated form.
+
+    Args:
+        monkeypatch: Sets the environment variables.
+    """
+    monkeypatch.setenv("ENVIRONMENT", "production")
+    monkeypatch.setenv("CORS_ORIGINS", f'["{PRODUCTION_ORIGIN}", "{STAGING_ORIGIN}"]')
+    assert Settings(_env_file=None).cors_allow_origins == [PRODUCTION_ORIGIN, STAGING_ORIGIN]
+
+
+@pytest.mark.unit
+def test_log_level_mirrors_onto_the_base_field(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`LOG_LEVEL` feeds the base class's `log_level`, upper cased.
+
+    Args:
+        monkeypatch: Sets the environment variables.
+    """
+    monkeypatch.setenv("LOG_LEVEL", "debug")
+    assert Settings(_env_file=None).log_level == "DEBUG"
 
 
 @pytest.mark.unit
@@ -24,6 +71,7 @@ def test_cors_origins_include_localhost(monkeypatch):
         ("local", "local"),
         ("test", "test"),
         ("testing", "test"),
+        ("stage", "staging"),
         ("staging", "staging"),
         ("production", "production"),
         ("prod", "production"),
@@ -66,13 +114,32 @@ def test_environment_defaults_to_development_when_unset(monkeypatch):
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    ("raw", "is_production"),
-    [("production", True), ("prod", True), ("staging", False), ("development", False)],
+    ("raw", "is_production", "is_deployed"),
+    [
+        ("production", True, True),
+        ("prod", True, True),
+        ("staging", False, True),
+        ("stage", False, True),
+        ("development", False, False),
+        ("test", False, False),
+        ("whatever", False, False),
+    ],
 )
-def test_is_production_follows_the_mapped_environment(monkeypatch, raw, is_production):
-    """is_production follows the mapped environment rather than the raw value."""
+def test_production_and_deployed_follow_the_mapped_environment(
+    monkeypatch: pytest.MonkeyPatch, raw: str, is_production: bool, is_deployed: bool
+) -> None:
+    """`is_production` is production only; `is_deployed` is staging and production alike.
+
+    Args:
+        monkeypatch: Sets the environment variables.
+        raw: The environment spelling under test.
+        is_production: The expected `is_production`.
+        is_deployed: The expected `is_deployed`.
+    """
     monkeypatch.setenv("ENVIRONMENT", raw)
-    assert Settings(_env_file=None).is_production is is_production
+    settings = Settings(_env_file=None)
+    assert settings.is_production is is_production
+    assert settings.is_deployed is is_deployed
 
 
 @pytest.mark.unit

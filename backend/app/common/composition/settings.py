@@ -5,41 +5,43 @@ Nothing here is a secret, so constructing this reads no AWS and importing needs 
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from functools import lru_cache
-from typing import Any, Optional
+from typing import Any, ClassVar, Optional
 
-from pydantic import field_validator, model_validator
-from webbpulse.config import BaseServiceSettings
+from pydantic import field_validator
+from webbpulse.config import BaseServiceSettings, Environment
 
-LOCALHOST_ORIGINS = [
+LOCALHOST_ORIGINS: tuple[str, ...] = (
     "http://localhost:3000",
     "http://localhost:4000",
     "http://localhost:5173",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:4000",
     "http://127.0.0.1:5173",
-]
+)
 
-DEFAULT_CORS_ORIGINS = (
+DEFAULT_CORS_ORIGINS: str = (
     "http://localhost:3000,http://localhost:5173,http://localhost:4000,https://portfolio.webbpulse.com"
 )
 
-ENVIRONMENT_ALIASES = {
-    "development": "local",
-    "dev": "local",
-    "local": "local",
-    "test": "test",
-    "testing": "test",
-    "staging": "staging",
-    "production": "production",
-    "prod": "production",
-}
-"""Maps Portfolio's free-text `ENVIRONMENT` onto the base class's Literal. Anything
-unrecognised lands on "local", the value that grants the least."""
-
 
 class Settings(BaseServiceSettings):
-    """Portfolio's settings. Constructing this reads no AWS."""
+    """Portfolio's settings. Constructing this reads no AWS.
+
+    The upper case fields are the names the Lambda environment and local stacks set; the
+    base class mirrors each onto its own lower case field through `legacy_field_map`, maps
+    free-text `ENVIRONMENT` spellings, and lands an unrecognised one on "local". The
+    localhost origins join CORS only when the environment is explicitly a local spelling.
+    """
+
+    legacy_field_map: ClassVar[Mapping[str, str]] = {
+        "ENVIRONMENT": "environment",
+        "LOG_LEVEL": "log_level",
+        "CORS_ORIGINS": "cors_allow_origins",
+    }
+    unknown_environment: ClassVar[Environment | None] = "local"
+    localhost_origins: ClassVar[Sequence[str]] = LOCALHOST_ORIGINS
 
     ENVIRONMENT: str = "development"
     DYNAMODB_TABLE_PREFIX: str = "webbpulse-development"
@@ -50,62 +52,11 @@ class Settings(BaseServiceSettings):
     LOG_LEVEL: str = "INFO"
     CORS_ORIGINS: str = DEFAULT_CORS_ORIGINS
 
-    @field_validator("CORS_ORIGINS")
-    @classmethod
-    def parse_cors_origins(cls, value: Any) -> Any:
-        """Split a comma separated origin list and add the localhost origins."""
-        if isinstance(value, str):
-            origins = [origin.strip() for origin in value.split(",") if origin.strip()]
-            return sorted(set(origins + LOCALHOST_ORIGINS))
-        return value
-
     @field_validator("LOG_LEVEL", mode="before")
     @classmethod
     def _normalise_app_log_level(cls, value: Any) -> Any:
         """Accept `info` as well as `INFO`, like the base class's `log_level`."""
         return value.strip().upper() if isinstance(value, str) else value
-
-    @model_validator(mode="before")
-    @classmethod
-    def _map_environment_alias(cls, data: Any) -> Any:
-        """Translate the raw `ENVIRONMENT` before the base's Literal validates it.
-
-        Both fields are fed by the same case-insensitive variable, so the base
-        would otherwise reject Portfolio's free-text spellings.
-        """
-        if not isinstance(data, dict):
-            return data
-        keys = [key for key in data if key.lower() == "environment"]
-        if not keys:
-            return data
-        raw = data[keys[0]]
-        if not isinstance(raw, str):
-            return data
-
-        mapped = ENVIRONMENT_ALIASES.get(raw.strip().lower(), "local")
-        data = dict(data)
-        for key in keys:
-            data.pop(key)
-        data["ENVIRONMENT"] = raw
-        data["environment"] = mapped
-        return data
-
-    @model_validator(mode="after")
-    def _mirror_base_fields(self) -> "Settings":
-        """Derive the base class's lower case fields from Portfolio's own."""
-        object.__setattr__(
-            self,
-            "environment",
-            ENVIRONMENT_ALIASES.get(self.ENVIRONMENT.strip().lower(), "local"),
-        )
-        object.__setattr__(self, "log_level", self.LOG_LEVEL)
-        origins = self.CORS_ORIGINS
-        object.__setattr__(
-            self,
-            "cors_allow_origins",
-            list(origins) if isinstance(origins, list) else [origins],
-        )
-        return self
 
 
 @lru_cache(maxsize=1)
