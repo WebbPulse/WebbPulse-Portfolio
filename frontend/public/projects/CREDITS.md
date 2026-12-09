@@ -11,3 +11,4 @@ Hero images for `Projects` cards.
 | `diagnostic.jpg`   | Unsplash — `photo-1518770660439-4636190af475` (license: free, attribution optional) |
 | `crawler.jpg`      | Unsplash — `photo-1551033406-611cf9a28f67` (license: free, attribution optional)    |
 | `terraform.jpg`    | Unsplash: `photo-1558494949-ef010cbdcc31` (license: free, attribution optional)     |
+| `omnissiah.svg`    | Omnissiah project icon, supplied by the Omnissiah repository                        |

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8c27a"/><stop offset=".5" stop-color="#c08a3e"/><stop offset="1" stop-color="#7a4f1d"/></linearGradient>
+<radialGradient id="face" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#7d1d17"/><stop offset="1" stop-color="#3a0b08"/></radialGradient>
+<radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8"/><stop offset=".35" stop-color="#ffcf5a"/><stop offset="1" stop-color="#e0661f"/></radialGradient>
+<radialGradient id="node" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffe7a8"/><stop offset="1" stop-color="#c8862e"/></radialGradient>
+<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="#121317"/>
+<path d="M229.1,80.0 L232.7,45.3 L279.3,45.3 L282.9,80.0 L320.7,90.2 L341.2,61.9 L381.5,85.1 L367.3,117.1 L394.9,144.7 L426.9,130.5 L450.1,170.8 L421.8,191.3 L432.0,229.1 L466.7,232.7 L466.7,279.3 L432.0,282.9 L421.8,320.7 L450.1,341.2 L426.9,381.5 L394.9,367.3 L367.3,394.9 L381.5,426.9 L341.2,450.1 L320.7,421.8 L282.9,432.0 L279.3,466.7 L232.7,466.7 L229.1,432.0 L191.3,421.8 L170.8,450.1 L130.5,426.9 L144.7,394.9 L117.1,367.3 L85.1,381.5 L61.9,341.2 L90.2,320.7 L80.0,282.9 L45.3,279.3 L45.3,232.7 L80.0,229.1 L90.2,191.3 L61.9,170.8 L85.1,130.5 L117.1,144.7 L144.7,117.1 L130.5,85.1 L170.8,61.9 L191.3,90.2 Z" fill="url(#brass)" stroke="#4a2e10" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="256" cy="256" r="150" fill="url(#face)" stroke="#4a2e10" stroke-width="6"/>
+<circle cx="256" cy="256" r="132" fill="none" stroke="#c08a3e" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 10"/>
+<g stroke="#e8b25a" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"><line x1="256" y1="256" x2="256.0" y2="164.0"/><line x1="256" y1="256" x2="335.7" y2="210.0"/><line x1="256" y1="256" x2="335.7" y2="302.0"/><line x1="256" y1="256" x2="256.0" y2="348.0"/><line x1="256" y1="256" x2="176.3" y2="302.0"/><line x1="256" y1="256" x2="176.3" y2="210.0"/></g>
+<g stroke="#e8b25a" stroke-opacity=".3" stroke-width="3"><line x1="256.0" y1="164.0" x2="335.7" y2="210.0"/><line x1="335.7" y1="210.0" x2="335.7" y2="302.0"/><line x1="335.7" y1="302.0" x2="256.0" y2="348.0"/><line x1="256.0" y1="348.0" x2="176.3" y2="302.0"/><line x1="176.3" y1="302.0" x2="176.3" y2="210.0"/><line x1="176.3" y1="210.0" x2="256.0" y2="164.0"/></g>
+<circle cx="256.0" cy="164.0" r="15" fill="url(#node)" stroke="#2a0c0a" stroke-width="4"/><circle cx="335.7" cy="210.0" r="15" fill="url(#node)" stroke="#2a0c0a" stroke-width="4"/><circle cx="335.7" cy="302.0" r="15" fill="url(#node)" stroke="#2a0c0a" stroke-width="4"/><circle cx="256.0" cy="348.0" r="15" fill="url(#node)" stroke="#2a0c0a" stroke-width="4"/><circle cx="176.3" cy="302.0" r="15" fill="url(#node)" stroke="#2a0c0a" stroke-width="4"/><circle cx="176.3" cy="210.0" r="15" fill="url(#node)" stroke="#2a0c0a" stroke-width="4"/>
+<circle cx="256" cy="256" r="46" fill="#ffb347" opacity=".55" filter="url(#glow)"/>
+<circle cx="256" cy="256" r="36" fill="url(#core)" stroke="#2a0c0a" stroke-width="5"/>
+<circle cx="256" cy="256" r="12" fill="#2a0c0a"/>
+</svg>
