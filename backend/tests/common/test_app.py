@@ -1,9 +1,9 @@
 """The application-wide endpoints: root, health, CORS and trailing slashes."""
 
+from typing import Any
+
 import pytest
 from fastapi.testclient import TestClient
-
-from app.common.db import client as db_client
 
 
 @pytest.mark.api
@@ -26,10 +26,10 @@ def test_health(client: TestClient):
 
 
 @pytest.mark.api
-def test_health_reports_unhealthy_database(client: TestClient):
+def test_health_reports_unhealthy_database(client: TestClient, dynamodb_resource: Any):
     """A missing table makes health answer 503 with the database unhealthy."""
     client.get("/")
-    db_client.dynamodb_resource().meta.client.delete_table(TableName="webbpulse-test-public-cache")
+    dynamodb_resource.meta.client.delete_table(TableName="webbpulse-test-public-cache")
     response = client.get("/health")
     assert response.status_code == 503
     assert response.json() == {

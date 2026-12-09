@@ -4,6 +4,10 @@ One registry, so the test suite, the local table script and Terraform describe
 the same shapes.
 """
 
+from typing import Any
+
+from webbpulse.dynamodb import table_name
+
 PUBLIC_CACHE = "public-cache"
 """The public domain's cache table, keyed by a string `pk` with a `ttl`. It holds
 computed public data such as the live system figures."""
@@ -30,13 +34,16 @@ ALL_TABLES = ((PUBLIC_CACHE, TTL_ATTRIBUTE),)
 enables or `None`. The suite and the local table script walk it."""
 
 
-def table_name(prefix, entity):
-    """The deployed table name for an entity under this environment's prefix."""
-    return f"{prefix}-{entity}"
+def table_definition(prefix: str, entity: str) -> dict[str, Any]:
+    """A CreateTable spec for an entity, named for this environment's prefix.
 
+    Args:
+        prefix: The environment's table prefix, such as `webbpulse-staging`.
+        entity: The logical table name, a key of `TABLES`.
 
-def table_definition(prefix, entity):
-    """A CreateTable spec for an entity, named for this environment's prefix."""
+    Returns:
+        A copy of the entity's spec with `TableName` set to the physical name.
+    """
     spec = dict(TABLES[entity])
-    spec["TableName"] = table_name(prefix, entity)
+    spec["TableName"] = table_name(entity, prefix)
     return spec
