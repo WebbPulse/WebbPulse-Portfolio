@@ -28,6 +28,7 @@
     "@types/dompurify": "^3.2.0",
     "@types/marked": "^5.0.2",
     "@webbpulse/api-client": ">=0.11.0 <1",
+    "@webbpulse/app-shell": "0.1.0",
     "@webbpulse/config": ">=0.11.0 <1",
     "dompurify": "^3.5.1",
     "marked": "^18.4.0",
