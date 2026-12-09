@@ -1,7 +1,3 @@
-data "aws_kms_alias" "ssm" {
-  name = "alias/aws/ssm"
-}
-
 locals {
   github_actions_e2e_statements = [
     {
@@ -20,25 +16,6 @@ locals {
       resources = [module.api.access_log_group_arn, "${module.api.access_log_group_arn}:*"]
     },
   ]
-}
-
-locals {
-  github_actions_gate_statements = [for statement in [
-    {
-      actions = ["ssm:GetParameter"]
-      resources = [
-        one(module.staging_access_gate[*].origin_verify_ssm_parameter_arn),
-        one(module.staging_access_gate[*].signing_key_ssm_parameter_arn),
-      ]
-    },
-    {
-      actions   = ["kms:Decrypt"]
-      resources = [data.aws_kms_alias.ssm.target_key_arn]
-      condition = {
-        StringEquals = { "kms:ViaService" = ["ssm.${var.aws_region}.amazonaws.com"] }
-      }
-    },
-  ] : statement if local.staging_gate_enabled]
 }
 
 locals {
@@ -169,7 +146,7 @@ module "github_actions_role" {
       ]
       resources = [local.shared_base_image_repository_arn]
     },
-  ], local.github_actions_codeartifact_statements, local.github_actions_gate_statements, local.github_actions_e2e_statements, local.github_actions_lambda_artifact_statements)
+  ], local.github_actions_codeartifact_statements, flatten(module.staging_access_gate[*].ci_reader_policy_statements), local.github_actions_e2e_statements, local.github_actions_lambda_artifact_statements)
 
   spa_deploy = {
     bucket_arns       = [module.frontend.bucket_arn]

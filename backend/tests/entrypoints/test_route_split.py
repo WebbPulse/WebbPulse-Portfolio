@@ -119,8 +119,8 @@ def test_root_a_serves_the_same_surface_as_the_domains_together():
 
 
 @pytest.mark.parametrize("name", sorted(DOMAIN_NAMES))
-def test_every_domain_answers_the_adapter_readiness_path(name):
-    """`AWS_LWA_READINESS_CHECK_PATH=/health`, so every function must serve it."""
+def test_every_domain_answers_the_warm_ping_path(name):
+    """The lambda-api warm ping invokes `/health`, so every function must serve it."""
     assert ("GET", "/health") in _route_pairs(build_domain_app(name))
 
 
