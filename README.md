@@ -31,15 +31,15 @@ export DYNAMODB_ENDPOINT_URL=http://localhost:8001
 python scripts/create_local_tables.py
 
 uvicorn app.common.composition.app:app --reload    # every route on :8000, docs at /docs
-PORT=8013 python -m app.domains.public.entrypoint  # the way the image runs it
+PORT=8013 python -m app.domains.public.entrypoint  # the way run.sh runs it on Lambda
 
 pytest tests/                               # moto-backed, no AWS or database
 ruff check app tests
 ruff format --check app tests
 ```
 
-See `backend/README.md` for configuration, the data model and the container
-image.
+See `backend/README.md` for configuration, the data model and the Lambda
+package.
 
 ### Frontend
 
@@ -83,17 +83,17 @@ exact pin. The version recorded in `backend/pyproject.toml` and
 `frontend/package.json` is a floor, the minimum the code needs, with the major
 bound as the ceiling. An exact pin is the explicit exception, used only to hold
 a known good version while something is investigated. Every build log prints the
-versions it resolved, so the image and the bundle each say what they were built
+versions it resolved, so the zip and the bundle each say what they were built
 against.
 
 ## Architecture
 
-One FastAPI app, the `public` domain, runs as the Lambda
-`webbpulse-<env>-public`, built as a container image from `backend/Dockerfile`.
-It serves `/`, `/health` and the live figures at `/api/v1/public/figures`.
-There is no Lambda handler and no Mangum: the Lambda Web Adapter runs ahead of
-the process and turns each invoke into an HTTP request against
-`127.0.0.1:8080`, so the same image runs on Lambda and under `docker run`.
+One FastAPI app, the `public` domain, runs as the zip Lambda
+`webbpulse-<env>-api`, and every route goes to its `live` alias. It serves `/`,
+`/health` and the live figures at `/api/v1/public/figures`. There is no Lambda
+handler and no Mangum: the Lambda Web Adapter layer execs `backend/run.sh`,
+which starts the app, and turns each invoke into an HTTP request against
+`127.0.0.1:8080`, so the same process runs on Lambda and locally.
 
 API Gateway routes with explicit route keys and no `$default`, so an unmatched
 path is a gateway 404 rather than a fall-through. CORS is owned by the gateway,
@@ -139,7 +139,7 @@ Parts of the stack come from `terraform.webbpulse.com/WebbPulse/platform-modules
 | `staging-dns` | The `staging.portfolio.webbpulse.com` child zone and its NS delegation; a no-op in production (`route53.tf`) |
 | `http-api` | The HTTP API, `$default` stage, integrations, routes, access log group, custom domain (`apigateway.tf`) |
 | `staging-access-gate` | Cognito, the login Lambda, signed-cookie key group, viewer-request function, origin-verify secret, HTTP API authorizer (`staging_access_gate.tf`) |
-| `ecr-repository` | The public image repository (`ecr.tf`) |
+| `ecr-repository` | The retired image function's repository, kept for rollback until it is torn down (`ecr.tf`) |
 
 The ACM certificates (`acm.tf`) and the site and `api` alias records
 (`route53.tf`) stay hand-written, because a module has one `aws` provider and

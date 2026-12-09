@@ -28,7 +28,6 @@ export DYNAMODB_ENDPOINT_URL=http://localhost:8001
 uv run python scripts/create_local_tables.py
 uv run uvicorn app.common.composition.app:app --reload   # root A, every route
 PORT=8013 uv run python -m app.domains.public.entrypoint # root B, as deployed
-docker compose --profile domains up --build              # real image under the Lambda Web Adapter; needs a CodeArtifact token
 ```
 
 `run_uvicorn` binds `AWS_LWA_PORT`, then `PORT`, then 8080.
@@ -97,11 +96,16 @@ docker compose --profile domains up --build              # real image under the 
 
 ### Backend
 
-- **Runtime**: one FastAPI app, the `public` domain, as Lambda
-  `webbpulse-<env>-public` (Python 3.13, arm64), a container image from
-  `backend/Dockerfile` (`DOMAIN` selects the entrypoint and adapter readiness
-  stage). No handler and no Mangum: the Lambda Web Adapter turns each invoke
-  into HTTP against `127.0.0.1:8080`. `wiring.py` keeps the shared
+- **Runtime**: one FastAPI app, the `public` domain, served on every route by
+  the zip function `webbpulse-<env>-api` through its `live` alias (Python 3.13,
+  arm64, 1024 MB, `module.api_lambda` from the platform `lambda-api` module).
+  The zip is `backend/app` plus `backend/run.sh`, built by `deploy-backend.yml`.
+  No handler and no Mangum: the Lambda Web Adapter layer execs `run.sh`, which
+  runs `app.domains.public.entrypoint`, and turns each invoke into HTTP against
+  `127.0.0.1:8080`. The old image function `webbpulse-<env>-public`, its ECR
+  repository and the `public` integration stay deployed, unrouted, for
+  rollback until PLAT-129 step 6 removes them; nothing builds or deploys the
+  image any more. `wiring.py` keeps the shared
   `webbpulse.composition` registry shape; another domain is one more row and
   entrypoint. Root A (`app/common/composition/app.py`) is never deployed
 - **Routes**: `GET /`, `GET /health` (reads the cache table, 503 on failure),
@@ -139,24 +143,25 @@ Follows the global delivery pipeline. Repo-specific facts and deviations:
   code attributes and CI updates the code. Custom domains exist only with
   `staging_profile = "full"` and a zone id; `none` refuses to plan, `reduced`
   uses default AWS hostnames.
-- `deploy-backend.yml` also runs a `zip` job (WebbPulse-Artifacts
-  `python-lambda-zip.yml`) when the Environment sets `LAMBDA_ARTIFACT_BUCKET`.
+- `deploy-backend.yml` builds the zip (WebbPulse-Artifacts
+  `python-lambda-zip.yml`) when the Environment sets `LAMBDA_ARTIFACT_BUCKET`,
+  then `publish-zip` runs `update-function-code --publish`, moves the `live`
+  alias and smokes `GET /health` on it. Rollback is `update-alias live` back
+  to the previous published version. `e2e.yml` runs on its completion through
+  `workflow_run`, so the workflow keeps the name `Deploy Backend`.
 - **Path-scoped runs**: `actions/affected-domains@v3` computes the import
   closure of each `app/domains/<name>/entrypoint.py`. In `ci.yml` it narrows
   pytest shards (lint, typecheck and security still cover the whole backend);
-  `all-checks-passed` counts a skipped shard as a pass. In
-  `deploy-backend.yml` the diff base is the head sha of the last successful
-  run on the branch, so a partial failure widens the next diff; a change to
-  `deploy-backend.yml` rebuilds every domain.
+  `all-checks-passed` counts a skipped shard as a pass. Deploys are not
+  path-scoped by domain: any backend change rebuilds the one zip.
 - Environment variables: `AWS_DEPLOY_ROLE_ARN`, `API_BASE_URL` (output
   `backend_url`, no trailing slash), `FRONTEND_S3_BUCKET`,
   `CLOUDFRONT_DISTRIBUTION_ID`, `LAMBDA_ARTIFACT_BUCKET`. Repository-scoped by
   necessity: `CODEARTIFACT_DOMAIN_OWNER`, `CI_AWS_ROLE_ARN`, and
   `STAGING_DEPLOY_ENABLED` (a job-level `if` is evaluated before the
   Environment is selected).
-- `codeartifact-domain-owner` is a `with:` input to `container-image.yml` but a
-  `secrets:` entry to `python-ci.yml`, `typescript-ci.yml` and
-  `spa-deploy.yml`. Deliberate; do not copy one caller's line to the other.
+- `codeartifact-domain-owner` is a `secrets:` entry to `python-ci.yml`,
+  `typescript-ci.yml` and `spa-deploy.yml`.
 
 ### Terraform configuration: each value lives in exactly one place
 

@@ -2,16 +2,6 @@ name: Deploy Backend
 
 on:
   workflow_dispatch:
-    inputs:
-      fresh-dependencies:
-        description: >-
-          Force a fresh dependency resolution instead of keying the layer on the
-          newest published webbpulse version. The images are pushed under their
-          own tag, so this rebuilds and redeploys even on a commit that is
-          already deployed.
-        type: boolean
-        required: false
-        default: false
   push:
     branches: [main, staging]
     paths:
@@ -26,39 +16,16 @@ on:
 permissions:
   id-token: write
   contents: read
-  actions: read
 
 concurrency:
   group: backend-deploy-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    uses: WebbPulse/.github/.github/workflows/lambda-domains-deploy.yml@v3
-    with:
-      aws-region: us-west-2
-      build-enabled-variable: ""
-      deploy-enabled-variable: ""
-      staging-enabled-variable: STAGING_DEPLOY_ENABLED
-      ecr-repository-template: webbpulse-{environment}/{domain}
-      function-name-template: webbpulse-{environment}-{domain}
-      unattributed: none
-      smoke-user-agent: webbpulse-deploy-smoke
-      fresh-dependencies: ${{ inputs.fresh-dependencies || false }}
-      dependency-package: webbpulse
-      codeartifact-domain: webbpulse
-      codeartifact-repository: python
-      additional-ecr-registries: "432410731887"
-      extra-full-paths: |
-        .github/workflows/deploy-backend.yml
-
   zip-gate:
     name: Resolve the zip build
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     permissions:
       contents: read
