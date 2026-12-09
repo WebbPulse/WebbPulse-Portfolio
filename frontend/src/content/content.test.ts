@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getCaseStudy,
   getCertifications,
   getEducation,
   getExperience,
+  getProjectBySlug,
   getProjects,
   getSiteContent,
   getSkills,
@@ -25,6 +27,40 @@ describe('committed content', () => {
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const project of getProjects()) {
       expect(project.image.startsWith('/projects/')).toBe(true);
+    }
+  });
+
+  it('presents Omnissiah as an in-development project with a case study', () => {
+    const project = getProjectBySlug('omnissiah');
+    const study = getCaseStudy('omnissiah');
+
+    expect(project?.title).toBe('Omnissiah');
+    expect(project?.github_url).toBe('https://github.com/WebbPulse/Omnissiah');
+    expect(project?.live_url).toBeUndefined();
+    expect(project?.image).toBe('/projects/omnissiah.svg');
+    expect(project?.facts).toContainEqual({
+      label: 'Status',
+      value: 'In development',
+    });
+    expect(study?.data['period']).toContain('in development');
+
+    const copy = [
+      project?.summary,
+      project?.description,
+      ...(project?.facts ?? []).map((fact) => fact.value),
+      study?.body,
+      ...Object.values(study?.data ?? {}),
+    ]
+      .join('\n')
+      .toLowerCase();
+    for (const banned of [
+      'open source',
+      'open-source',
+      'production',
+      'merges',
+      'merging',
+    ]) {
+      expect(copy).not.toContain(banned);
     }
   });
 

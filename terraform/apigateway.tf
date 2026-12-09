@@ -26,9 +26,9 @@ module "api" {
   default_integration = null
 
   routes = {
-    "GET /health"                = { integration = "public" }
-    "GET /"                      = { integration = "public" }
-    "GET /api/v1/public/figures" = { integration = "public" }
+    "GET /health"                = { integration = "api" }
+    "GET /"                      = { integration = "api" }
+    "GET /api/v1/public/figures" = { integration = "api" }
   }
 
   throttling_burst_limit = 200

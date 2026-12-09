@@ -138,7 +138,7 @@ module "github_actions_role" {
     },
     {
       actions   = ["lambda:InvokeFunction"]
-      resources = local.lambda_domain_function_arns
+      resources = concat(local.lambda_domain_function_arns, [module.api_lambda.alias_arn])
     },
     {
       sid       = "EcrAuth"
