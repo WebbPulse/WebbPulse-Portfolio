@@ -7,69 +7,13 @@ locals {
     }
   }
 
-  dynamodb_write_actions = [
-    "dynamodb:GetItem",
-    "dynamodb:PutItem",
-    "dynamodb:UpdateItem",
-    "dynamodb:DeleteItem",
-    "dynamodb:Query",
-    "dynamodb:Scan",
-    "dynamodb:BatchGetItem",
-    "dynamodb:BatchWriteItem",
-    "dynamodb:TransactWriteItems",
-    "dynamodb:TransactGetItems",
-    "dynamodb:DescribeTable",
-    "dynamodb:ConditionCheckItem",
-  ]
-
-  dynamodb_read_actions = [
-    "dynamodb:GetItem",
-    "dynamodb:Query",
-    "dynamodb:Scan",
-    "dynamodb:BatchGetItem",
-    "dynamodb:DescribeTable",
-  ]
-
-  lambda_domain_write_arns = {
-    for name, domain in local.lambda_domains : name => flatten([
-      for table in domain.tables : [
-        module.dynamodb.table_arns[table],
-        "${module.dynamodb.table_arns[table]}/index/*",
-      ]
-    ])
-  }
-
-  lambda_domain_read_arns = {
-    for name, domain in local.lambda_domains : name => flatten([
-      for table in domain.read_tables : [
-        module.dynamodb.table_arns[table],
-        "${module.dynamodb.table_arns[table]}/index/*",
-      ]
-    ])
-  }
-
-  lambda_domain_runtime_policies = {
-    for name, domain in local.lambda_domains : name => jsonencode({
-      Version = "2012-10-17"
-      Statement = concat(
-        length(local.lambda_domain_write_arns[name]) > 0 ? [
-          {
-            Sid      = "ReadWriteOwnTables"
-            Effect   = "Allow"
-            Action   = local.dynamodb_write_actions
-            Resource = local.lambda_domain_write_arns[name]
-          },
-        ] : [],
-        length(local.lambda_domain_read_arns[name]) > 0 ? [
-          {
-            Sid      = "ReadSharedTables"
-            Effect   = "Allow"
-            Action   = local.dynamodb_read_actions
-            Resource = local.lambda_domain_read_arns[name]
-          },
-        ] : [],
-      )
-    })
+  lambda_dynamodb_access = {
+    read_write = distinct(flatten([
+      for domain in values(local.lambda_domains) : [for table in domain.tables : module.dynamodb.table_arns[table]]
+    ]))
+    read_only = distinct(flatten([
+      for domain in values(local.lambda_domains) : [for table in domain.read_tables : module.dynamodb.table_arns[table]]
+    ]))
   }
 
   lambda_shared_environment = {

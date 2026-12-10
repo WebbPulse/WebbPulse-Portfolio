@@ -18,73 +18,6 @@ locals {
   ]
 }
 
-locals {
-  artifacts_account_id = "432410731887"
-
-  codeartifact_domain_arn = "arn:aws:codeartifact:${var.aws_region}:${local.artifacts_account_id}:domain/webbpulse"
-
-  codeartifact_repository_arns = [
-    for name in ["npm", "npm-store", "pypi-store", "python", "shared"] :
-    "arn:aws:codeartifact:${var.aws_region}:${local.artifacts_account_id}:repository/webbpulse/${name}"
-  ]
-
-  codeartifact_package_arns = [
-    for name in ["npm", "npm-store", "pypi-store", "python", "shared"] :
-    "arn:aws:codeartifact:${var.aws_region}:${local.artifacts_account_id}:package/webbpulse/${name}/*"
-  ]
-
-  github_actions_codeartifact_statements = [
-    {
-      sid       = "CodeArtifactToken"
-      actions   = ["codeartifact:GetAuthorizationToken"]
-      resources = [local.codeartifact_domain_arn]
-    },
-    {
-      sid = "CodeArtifactRead"
-      actions = [
-        "codeartifact:DescribePackageVersion",
-        "codeartifact:DescribeRepository",
-        "codeartifact:GetPackageVersionAsset",
-        "codeartifact:GetPackageVersionReadme",
-        "codeartifact:GetRepositoryEndpoint",
-        "codeartifact:ListPackageVersionAssets",
-        "codeartifact:ListPackageVersionDependencies",
-        "codeartifact:ListPackageVersions",
-        "codeartifact:ListPackages",
-        "codeartifact:ReadFromRepository",
-      ]
-      resources = concat(local.codeartifact_repository_arns, local.codeartifact_package_arns)
-    },
-    {
-      sid       = "CodeArtifactBearerToken"
-      actions   = ["sts:GetServiceBearerToken"]
-      resources = ["*"]
-      condition = {
-        StringEquals = {
-          "sts:AWSServiceName" = ["codeartifact.amazonaws.com"]
-        }
-      }
-    },
-  ]
-}
-
-locals {
-  lambda_artifact_bucket_arn = "arn:aws:s3:::webbpulse-lambda-artifacts-${data.aws_caller_identity.current.account_id}-${var.aws_region}"
-
-  github_actions_lambda_artifact_statements = [
-    {
-      sid       = "LambdaArtifactList"
-      actions   = ["s3:ListBucket"]
-      resources = [local.lambda_artifact_bucket_arn]
-    },
-    {
-      sid       = "LambdaArtifactReadWrite"
-      actions   = ["s3:GetObject", "s3:PutObject"]
-      resources = ["${local.lambda_artifact_bucket_arn}/lambda/*"]
-    },
-  ]
-}
-
 module "github_actions_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
   version = "2.57.0"
@@ -100,7 +33,11 @@ module "github_actions_role" {
       actions   = ["lambda:InvokeFunction"]
       resources = [module.api_lambda.alias_arn]
     },
-  ], local.github_actions_codeartifact_statements, flatten(module.staging_access_gate[*].ci_reader_policy_statements), local.github_actions_e2e_statements, local.github_actions_lambda_artifact_statements)
+  ], flatten(module.staging_access_gate[*].ci_reader_policy_statements), local.github_actions_e2e_statements)
+
+  codeartifact_read = {}
+
+  lambda_artifact_upload = {}
 
   spa_deploy = {
     bucket_arns       = [module.frontend.bucket_arn]
@@ -124,7 +61,5 @@ module "github_actions_ci_role" {
     "repo:WebbPulse@185014056/WebbPulse-Portfolio@1029410045:ref:refs/heads/main",
   ]
 
-  inline_policy_name = "codeartifact-read"
-
-  policy_statements = local.github_actions_codeartifact_statements
+  codeartifact_read = {}
 }
