@@ -31,14 +31,16 @@ repository but deliberately holds no token. Before your first install, fetch a
 12 hour one:
 
 ```bash
-AWS_PROFILE=WebbPulse-Artifacts/AdministratorAccess AWS_REGION=us-west-2 \
-  aws codeartifact login --tool npm \
-    --domain webbpulse --domain-owner 432410731887 \
-    --repository npm --namespace @webbpulse
+aws codeartifact login --tool npm \
+  --domain webbpulse --domain-owner 432410731887 \
+  --repository npm --namespace webbpulse --region us-west-2 \
+  --profile WebbPulse-Artifacts/AgentToolkit >/dev/null 2>&1
 ```
 
-That appends the token to `~/.npmrc`, leaving the checked-in `frontend/.npmrc`
-untouched. Re-run it when an install starts returning 401.
+That writes the token for the `@webbpulse` scope to `~/.npmrc`, leaving the
+checked-in `frontend/.npmrc` untouched. Never read `~/.npmrc` or call
+`aws codeartifact get-authorization-token` in a shell. Re-run the login when an
+install starts returning 401.
 
 A `ReadOnlyAccess` profile is not enough: the AWS managed policy omits
 `sts:GetServiceBearerToken`, which `codeartifact login` requires. CI does not

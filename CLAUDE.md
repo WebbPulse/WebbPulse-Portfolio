@@ -17,7 +17,11 @@ npm run test:run         # Vitest once; CI appends -- --coverage
 ```
 
 There is no `npm run dev`. `@webbpulse/*` packages resolve from CodeArtifact
-through `frontend/.npmrc`: run `aws codeartifact login` before installing.
+through `frontend/.npmrc`: run `aws codeartifact login --tool npm --domain webbpulse --domain-owner 432410731887 --repository npm --namespace webbpulse --region us-west-2 --profile WebbPulse-Artifacts/AgentToolkit >/dev/null 2>&1`
+before installing, and never read `~/.npmrc`. The backend's uv authenticates
+through the `keyrings.codeartifact` keyring backend (`UV_KEYRING_PROVIDER=subprocess`,
+keyringrc on the same profile); never call `aws codeartifact get-authorization-token`
+in a shell.
 
 ### Backend (`backend/`)
 
