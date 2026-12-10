@@ -1,7 +1,6 @@
 locals {
   lambda_domains = {
     public = {
-      memory      = 256
       tables      = ["public-cache"]
       read_tables = []
     }
