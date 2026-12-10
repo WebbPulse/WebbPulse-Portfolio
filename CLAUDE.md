@@ -67,7 +67,7 @@ PORT=8013 uv run python -m app.domains.public.entrypoint # root B, as deployed
   `blog/*.md` and `work/<slug>.md`) at build time via `import.meta.glob`.
   Content changes go through a PR; public routes make no `/api/v1` content
   calls, and `SITE_CONTENT_DEFAULTS` parity no longer applies to the frontend
-- **Prerender**: `npm run build` builds `src/entry-server.tsx` and runs
+- **Prerender**: `npm run build` builds `src/entry-server.ts` and runs
   `scripts/prerender.js`, writing `dist/<route>/index.html` for every route and
   published post, plus `404.html`, `sitemap.xml` and `robots.txt` (CloudFront
   does not route `/robots.txt` to the backend), with head tags from
