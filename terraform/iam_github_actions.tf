@@ -92,8 +92,7 @@ module "github_actions_role" {
   role_name = "${local.prefix}-github-actions-deploy"
 
   subjects = [
-    "repo:WebbPulse@185014056/WebbPulse-Portfolio@1029410045:environment:staging",
-    "repo:WebbPulse@185014056/WebbPulse-Portfolio@1029410045:environment:production",
+    "repo:WebbPulse@185014056/WebbPulse-Portfolio@1029410045:environment:${var.environment}",
   ]
 
   policy_statements = concat([
