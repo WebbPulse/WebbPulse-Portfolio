@@ -1,0 +1,26 @@
+[[allow]]
+rule = "floor"
+path = ".github/standards.toml"
+contains = "[presets] python"
+ticket = "PORT-68"
+expires = 2027-03-09
+
+[[allow]]
+rule = "floor"
+path = "backend/pyproject.toml"
+contains = "ruff"
+ticket = "PORT-68"
+expires = 2027-03-09
+
+[[allow]]
+rule = "floor"
+path = "backend/pyrightconfig.json"
+contains = "pyright"
+ticket = "PORT-68"
+expires = 2027-03-09
+
+[[allow]]
+rule = "markdown"
+path = "frontend/src/content/work/*.md"
+ticket = "PORT-69"
+expires = 2027-03-09
