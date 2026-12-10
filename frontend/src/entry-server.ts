@@ -1,7 +1,6 @@
-import { StrictMode } from 'react';
+import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { StaticRouter } from 'react-router-dom';
-import { AppRoutes } from './App';
+import { ServerApp } from './ServerApp';
 import { getProjects, getPublishedPosts } from './content';
 import { loadCaseStudies } from './content/loaders';
 import {
@@ -13,12 +12,7 @@ import {
   lazyPageFor,
   type LazyPage,
 } from './routing/pages';
-import {
-  DocumentMetaSink,
-  SITE_ORIGIN,
-  type MetaSink,
-  type PageMeta,
-} from './hooks';
+import { SITE_ORIGIN, type MetaSink, type PageMeta } from './hooks';
 
 export { SITE_ORIGIN };
 
@@ -78,15 +72,7 @@ export function render(url: string): RenderedPage {
   const sink: MetaSink = (meta) => {
     captured.meta = meta;
   };
-  const html = renderToString(
-    <StrictMode>
-      <StaticRouter location={url}>
-        <DocumentMetaSink.Provider value={sink}>
-          <AppRoutes />
-        </DocumentMetaSink.Provider>
-      </StaticRouter>
-    </StrictMode>
-  );
+  const html = renderToString(createElement(ServerApp, { url, sink }));
   if (!captured.meta) {
     throw new Error(`No page metadata was set while rendering ${url}`);
   }
