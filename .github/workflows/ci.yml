@@ -157,9 +157,7 @@ jobs:
           "AWS_SECRET_ACCESS_KEY": "local",
           "AWS_DEFAULT_REGION": "us-west-2",
           "DYNAMODB_ENDPOINT_URL": "http://127.0.0.1:8001",
-          "DYNAMODB_TABLE_PREFIX": "webbpulse-e2e-local",
-          "E2E_USER_EMAIL": "e2e-local@webbpulse.com",
-          "E2E_USER_PASSWORD": "e2e-local-unused"
+          "DYNAMODB_TABLE_PREFIX": "webbpulse-e2e-local"
         }
       backend-start-command: >-
         uv run --no-sync uvicorn app.common.composition.app:app --host 127.0.0.1 --port 8000
@@ -168,6 +166,7 @@ jobs:
       table-bootstrap-command: uv run --no-sync python scripts/create_local_tables.py
       dynamodb-port: 8001
       check-name: "e2e (local)"
+      read-only: true
     secrets:
       role-to-assume: ${{ vars.CI_AWS_ROLE_ARN }}
       codeartifact-domain-owner: ${{ vars.CODEARTIFACT_DOMAIN_OWNER }}
@@ -186,7 +185,7 @@ jobs:
 
   terraform-lint:
     name: Terraform lint
-    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@668bf4aa8351450b62b1b0b4f64efd6365db5958 # v3.42.0
+    uses: WebbPulse/.github/.github/workflows/terraform-lint.yml@v3
     permissions:
       contents: read
     with:
