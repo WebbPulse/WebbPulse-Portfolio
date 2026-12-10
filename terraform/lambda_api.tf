@@ -8,10 +8,6 @@ variable "bootstrap_artifact_s3_key" {
   }
 }
 
-locals {
-  lambda_artifact_bucket_name = "webbpulse-lambda-artifacts-${data.aws_caller_identity.current.account_id}-${var.aws_region}"
-}
-
 module "api_lambda" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/lambda-api"
   version = "2.57.0"
@@ -21,7 +17,7 @@ module "api_lambda" {
   code_delivery = "ci"
 
   artifact = {
-    s3_bucket = local.lambda_artifact_bucket_name
+    s3_bucket = module.github_actions_role.lambda_artifact_bucket_name
     s3_key    = var.bootstrap_artifact_s3_key
   }
 
