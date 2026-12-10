@@ -35,9 +35,7 @@ module "api_lambda" {
   })
 
   api_role = {
-    inline_policies = {
-      public-runtime = local.lambda_domain_runtime_policies["public"]
-    }
+    dynamodb_access = local.lambda_dynamodb_access
   }
 
   log_retention_days    = 7
