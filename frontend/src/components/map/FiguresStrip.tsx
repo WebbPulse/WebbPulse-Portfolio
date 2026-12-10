@@ -8,6 +8,8 @@ import { asOfTime, figureValue, latestAsOf } from './figures';
  *
  * Renders nothing at all until figures arrive, so a failed or empty fetch
  * leaves no trace on the page.
+ *
+ * @returns The strip, or nothing when there are no figures.
  */
 export const FiguresStrip: React.FC<{ figures: Map<string, PublicFigure> }> = ({
   figures,

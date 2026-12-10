@@ -163,7 +163,11 @@ export class ApiService {
     );
   }
 
-  /** Live public system figures, cached server side for about 15 minutes. */
+  /**
+   * Live public system figures, cached server side for about 15 minutes.
+   *
+   * @returns The figures response.
+   */
   async getPublicFigures(): Promise<ApiResponse<PublicFiguresResponse>> {
     return this.client.get<PublicFiguresResponse>('/public/figures');
   }

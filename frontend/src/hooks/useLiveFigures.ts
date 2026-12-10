@@ -4,7 +4,12 @@ import { apiService, type PublicFigure } from '../services/api';
 /** How long the figures request may take before the strip gives up. */
 const FIGURES_TIMEOUT_MS = 6000;
 
-/** True when `value` is a non-empty string. */
+/**
+ * True when `value` is a non-empty string.
+ *
+ * @param value - The value to test.
+ * @returns True for a non-empty string.
+ */
 const isText = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0;
 
@@ -13,15 +18,23 @@ const isText = (value: unknown): value is string =>
  *
  * Anything that is not an object with a `figures` array yields an empty list,
  * and each figure missing a required field is dropped.
+ *
+ * @param body - The parsed response body.
+ * @returns The valid figures.
  */
 export function parseFigures(body: unknown): PublicFigure[] {
-  if (typeof body !== 'object' || body === null) return [];
-  const list: unknown = (body as { figures?: unknown }).figures;
+  if (typeof body !== 'object' || body === null || !('figures' in body)) {
+    return [];
+  }
+  const list: unknown = body.figures;
   if (!Array.isArray(list)) return [];
+  const items: unknown[] = list;
   const figures: PublicFigure[] = [];
-  for (const item of list as unknown[]) {
+  for (const item of items) {
     if (typeof item !== 'object' || item === null) continue;
-    const row = item as Record<string, unknown>;
+    const row: Record<string, unknown> = Object.fromEntries(
+      Object.entries(item)
+    );
     const { id, label, value, as_of: asOf, source, url } = row;
     if (!isText(id) || !isText(label) || !isText(value)) continue;
     const figure: PublicFigure = {
@@ -47,6 +60,10 @@ export interface FiguresSource {
  *
  * A failed request, a malformed body or no answer within a few seconds all
  * give an empty list, so the strip simply stays hidden.
+ *
+ * @param source - The API service to fetch through.
+ * @param timeoutMs - The longest to wait, in milliseconds.
+ * @returns The figures, or an empty list.
  */
 export async function fetchFigures(
   source: FiguresSource = apiService,
@@ -67,7 +84,11 @@ export async function fetchFigures(
   }
 }
 
-/** The live figures by id, empty until they arrive or when the fetch fails. */
+/**
+ * The live figures by id, empty until they arrive or when the fetch fails.
+ *
+ * @returns The figures keyed by id.
+ */
 export function useLiveFigures(): Map<string, PublicFigure> {
   const [figures, setFigures] = useState<Map<string, PublicFigure>>(
     () => new Map()

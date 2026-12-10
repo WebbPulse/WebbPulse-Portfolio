@@ -60,6 +60,8 @@ const renderShell = (article: React.ReactNode): React.ReactNode => (
  * The public privacy policy, rendered in the shared legal page frame.
  *
  * A plain public route. Update the wording whenever the data handling changes.
+ *
+ * @returns The privacy page.
  */
 export const Privacy: React.FC = () => {
   useDocumentMeta({ title: 'Privacy' });

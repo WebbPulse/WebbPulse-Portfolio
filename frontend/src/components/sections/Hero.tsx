@@ -4,7 +4,11 @@ import { useLiveFigures } from '../../hooks/useLiveFigures';
 import { MonoLabel, Sheet } from '../drawing';
 import { FiguresStrip, SystemMap } from '../map';
 
-/** The current role as one line, such as `Software Engineer, WebbPulse`. */
+/**
+ * The current role as one line, such as `Software Engineer, WebbPulse`.
+ *
+ * @returns The title and company of the current position, or `Software Engineer` when there is none.
+ */
 const currentRole = (): string => {
   const latest = getExperience().find((entry) => !entry.end_date);
   return latest ? `${latest.title}, ${latest.company}` : 'Software Engineer';
@@ -13,6 +17,8 @@ const currentRole = (): string => {
 /**
  * The landing sheet: name, current role and the live system map of the
  * WebbPulse estate, with the live figures strip when the API answers.
+ *
+ * @returns The hero section.
  */
 const Hero: React.FC = () => {
   const figures = useLiveFigures();

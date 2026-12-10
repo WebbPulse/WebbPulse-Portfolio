@@ -16,7 +16,11 @@ interface CommandMenuProps {
   onToggleTheme: () => void;
 }
 
-/** The resume link, falling back to the PDF served with the site. */
+/**
+ * The resume link, falling back to the PDF served with the site.
+ *
+ * @returns The resume URL from site content, or `/Profile.pdf`.
+ */
 const resumeUrl = (): string => getSiteContent().resume_url || '/Profile.pdf';
 
 /**
@@ -26,6 +30,8 @@ const resumeUrl = (): string => getSiteContent().resume_url || '/Profile.pdf';
  * resume or the contact section, and switches the theme. Typing filters and
  * ranks the rows, arrow keys move, Enter runs, Escape closes and focus returns
  * to whatever opened it.
+ *
+ * @returns The menu dialog, or nothing while it is closed.
  */
 export const CommandMenu: React.FC<CommandMenuProps> = ({
   open,
@@ -82,7 +88,8 @@ export const CommandMenu: React.FC<CommandMenuProps> = ({
 
   useEffect(() => {
     if (!open) return;
-    returnFocus.current = document.activeElement as HTMLElement | null;
+    const focused = document.activeElement;
+    returnFocus.current = focused instanceof HTMLElement ? focused : null;
     setQuery('');
     setActive(0);
     inputRef.current?.focus();

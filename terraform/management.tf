@@ -1,9 +1,9 @@
 module "app_baseline" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/app-baseline"
-  version = "2.52.0"
+  version = "2.57.0"
 
   name                = local.prefix
-  notification_emails = ["tyler@webbpulse.com", "tylert2610@gmail.com"]
+  notification_emails = ["tyler@webbpulse.com"]
 
   resource_group_description = "All WebbPulse managed resources"
   resource_group_tag_filters = {

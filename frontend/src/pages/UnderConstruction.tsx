@@ -1,4 +1,8 @@
-/** The holding page shown when the site is switched off. */
+/**
+ * The holding page shown when the site is switched off.
+ *
+ * @returns The holding page.
+ */
 export function UnderConstruction() {
   return (
     <main

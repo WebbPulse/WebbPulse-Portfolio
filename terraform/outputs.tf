@@ -97,3 +97,8 @@ output "e2e_gate_cookie_domain" {
   description = "Domain the gate's signed cookies are scoped to, set as the E2E_GATE_COOKIE_DOMAIN environment variable. Null when the gate is off"
   value       = one(module.staging_access_gate[*].cookie_domain)
 }
+
+output "deploy_targets" {
+  description = "Function name to the aliases the deploy moves; its terraform output -json value is set as the LAMBDA_DEPLOY_TARGETS GitHub environment variable the shared lambda-api-deploy workflow reads"
+  value       = module.api_lambda.deploy_targets
+}

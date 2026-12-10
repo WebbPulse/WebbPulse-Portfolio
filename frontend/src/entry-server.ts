@@ -26,6 +26,10 @@ const PAGE_SOURCES = new Map<LazyPage, string>([
 /**
  * The source module, from the frontend root, of the split page a path renders,
  * so the prerender can find its chunk in the Vite manifest.
+ *
+ * @param path - The path to render.
+ * @returns The source module path, or undefined when the page is not split out.
+ * @throws Error when a split page has no source module mapped.
  */
 export function pageSourceFor(path: string): string | undefined {
   const page = lazyPageFor(path);
@@ -44,7 +48,11 @@ export interface RenderedPage {
   meta: PageMeta;
 }
 
-/** Every public path to prerender, the not found page last. */
+/**
+ * Every public path to prerender, the not found page last.
+ *
+ * @returns The paths, ending with the not found path.
+ */
 export function prerenderRoutes(): string[] {
   const work = new Set<string>();
   for (const study of loadCaseStudies()) work.add(study.slug);
@@ -66,7 +74,13 @@ export async function preloadPages(): Promise<void> {
   await Promise.all(LAZY_PAGES.map((page) => page.preload()));
 }
 
-/** Renders one path to HTML with the metadata its page set. */
+/**
+ * Renders one path to HTML with the metadata its page set.
+ *
+ * @param url - The path to render.
+ * @returns The page markup and its metadata.
+ * @throws Error when the page set no metadata while rendering.
+ */
 export function render(url: string): RenderedPage {
   const captured: { meta?: PageMeta } = {};
   const sink: MetaSink = (meta) => {

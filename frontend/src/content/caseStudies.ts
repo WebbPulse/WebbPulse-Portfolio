@@ -22,11 +22,22 @@ export interface CaseStudyView {
   mapNodeId: string | undefined;
 }
 
-/** A frontmatter field, treating an empty value as absent. */
+/**
+ * A frontmatter field, treating an empty value as absent.
+ *
+ * @param study - The case study, if there is one.
+ * @param key - The frontmatter key.
+ * @returns The field's value, or an empty string.
+ */
 const field = (study: CaseStudy | undefined, key: string): string =>
   study?.data[key]?.trim() ?? '';
 
-/** Splits a comma list into trimmed, non-empty items. */
+/**
+ * Splits a comma list into trimmed, non-empty items.
+ *
+ * @param value - The comma separated list.
+ * @returns The items.
+ */
 const commaList = (value: string): string[] =>
   value
     .split(',')
@@ -36,6 +47,10 @@ const commaList = (value: string): string[] =>
 /**
  * The map node a case study belongs to: the node named by `mapNode` when it
  * exists, else the first node that links to the case study.
+ *
+ * @param slug - The case study's slug.
+ * @param mapNode - The node id its frontmatter names, if any.
+ * @returns The node id, or undefined when no node fits.
  */
 export function mapNodeForCaseStudy(
   slug: string,
@@ -51,6 +66,11 @@ export function mapNodeForCaseStudy(
  * Frontmatter wins for title, summary, role, stack and period, and the project
  * fills any gap, so either source alone is enough. Returns undefined when
  * neither exists.
+ *
+ * @param slug - The slug both sources share.
+ * @param study - The case study file, if there is one.
+ * @param project - The project entry, if there is one.
+ * @returns The merged view, or undefined when both are missing.
  */
 export function resolveCaseStudy(
   slug: string,
@@ -86,7 +106,12 @@ export function resolveCaseStudy(
   };
 }
 
-/** The name a case study goes by in a man page header, such as `STANDUPLESS`. */
+/**
+ * The name a case study goes by in a man page header, such as `STANDUPLESS`.
+ *
+ * @param slug - The case study's slug.
+ * @returns The slug in upper case, with each run of other characters as one dash.
+ */
 export const manName = (slug: string): string =>
   slug.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
 
@@ -99,6 +124,9 @@ export interface CaseStudyEntry {
 
 /**
  * Every case study, in the order its first map node appears and then by slug.
+ *
+ * @param studies - The parsed case studies.
+ * @returns One entry per case study, in map order.
  */
 export function listCaseStudies(studies: CaseStudy[]): CaseStudyEntry[] {
   const order = MAP_NODES.map(nodeCaseStudySlug).filter(
@@ -129,6 +157,10 @@ export interface WorkEntry {
 /**
  * The work index: every case study in map order, then every other project
  * with a slug in its own order. Each entry links to `/work/<slug>`.
+ *
+ * @param studies - The parsed case studies.
+ * @param projects - The projects from site content.
+ * @returns The work entries, case studies first.
  */
 export function listWork(
   studies: CaseStudy[],

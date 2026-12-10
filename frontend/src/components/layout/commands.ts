@@ -38,7 +38,12 @@ export interface CommandSources {
   resumeUrl: string;
 }
 
-/** The target a navigation item points at. */
+/**
+ * The target a navigation item points at.
+ *
+ * @param href - The navigation item's link.
+ * @returns An anchor target for a link with a hash, a route target for a path, or undefined for anything else.
+ */
 function navigationTarget(href: string): CommandTarget | undefined {
   const hash = href.indexOf('#');
   if (hash !== -1) return { kind: 'anchor', id: href.slice(hash + 1) };
@@ -51,6 +56,9 @@ function navigationTarget(href: string): CommandTarget | undefined {
  *
  * Pages come from the site navigation plus home, the resume and privacy, with
  * a later page dropped when an earlier one already has its label.
+ *
+ * @param sources - The map nodes, case studies, posts and navigation to build from.
+ * @returns Every command, in menu order.
  */
 export function buildCommands(sources: CommandSources): PaletteCommand[] {
   const commands: PaletteCommand[] = [];
@@ -158,6 +166,10 @@ export function buildCommands(sources: CommandSources): PaletteCommand[] {
  * Every word of the query has to appear in the label or a keyword. A label
  * that starts with the query beats one with a word starting with it, which
  * beats a label containing it, which beats a keyword match.
+ *
+ * @param command - The command to score.
+ * @param q - The lowercase, trimmed query.
+ * @returns The match score, lower is better, or undefined for no match.
  */
 export function scoreCommand(
   command: PaletteCommand,
@@ -178,6 +190,10 @@ export function scoreCommand(
 /**
  * The commands matching `query`, best first, keeping the original order
  * between equal matches. An empty query returns every command unchanged.
+ *
+ * @param commands - The commands to filter.
+ * @param query - The query as typed.
+ * @returns The matching commands, best first.
  */
 export function filterCommands(
   commands: PaletteCommand[],

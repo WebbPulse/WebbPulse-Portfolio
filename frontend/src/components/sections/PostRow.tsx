@@ -2,7 +2,12 @@ import type React from 'react';
 import { Link } from 'react-router-dom';
 import type { BlogPost } from '../../content';
 
-/** A published date in short form, empty when the post has none. */
+/**
+ * A published date in short form, empty when the post has none.
+ *
+ * @param iso - The post's `published_at`, if it has one.
+ * @returns The short date, or an empty string.
+ */
 function formatDate(iso?: string): string {
   return iso
     ? new Date(iso).toLocaleDateString('en-US', {
@@ -17,6 +22,8 @@ function formatDate(iso?: string): string {
 /**
  * One post as a row of an index: date, title and excerpt, category and read
  * time. The featured variant gives the title more room.
+ *
+ * @returns The row element.
  */
 export const PostRow: React.FC<{
   post: BlogPost;

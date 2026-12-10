@@ -4,7 +4,11 @@ import { getSiteContent } from '../../content';
 import { SocialIcon } from '../../utils/socialIcons';
 import { RegistrationMarks, SectionHeading, Sheet } from '../drawing';
 
-/** One contact channel as a row of the contact table. */
+/**
+ * One contact channel as a row of the contact table.
+ *
+ * @returns The row element.
+ */
 const ContactRow: React.FC<{
   href: string;
   platform: string;
@@ -63,7 +67,11 @@ const ContactRow: React.FC<{
   );
 };
 
-/** The Contact section, with the links from site content. */
+/**
+ * The Contact section, with the links from site content.
+ *
+ * @returns The contact section.
+ */
 export const Contact: React.FC = () => {
   const data = getSiteContent();
   const { ref, revealClass } = useInViewReveal<HTMLDivElement>({

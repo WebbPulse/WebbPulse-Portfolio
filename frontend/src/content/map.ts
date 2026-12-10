@@ -148,12 +148,23 @@ export const MAP_EDGES: MapEdge[] = [
   { from: 'artifacts', to: 'aws-org', label: 'runs in' },
 ];
 
-/** The node with `id`, if there is one. */
+/**
+ * The node with `id`, if there is one.
+ *
+ * @param id - The node id.
+ * @returns The node, or undefined.
+ */
 export function findNode(id: string): MapNode | undefined {
   return MAP_NODES.find((node) => node.id === id);
 }
 
-/** The ids of every node one edge away from `id`. */
+/**
+ * The ids of every node one edge away from `id`.
+ *
+ * @param id - The node id.
+ * @param edges - The edges to follow.
+ * @returns The neighbouring node ids.
+ */
 export function connectedTo(
   id: string,
   edges: MapEdge[] = MAP_EDGES
@@ -166,7 +177,13 @@ export function connectedTo(
   return [...ids];
 }
 
-/** True when the edge touches the node `id`. */
+/**
+ * True when the edge touches the node `id`.
+ *
+ * @param edge - The edge to test.
+ * @param id - The node id, or null for none.
+ * @returns True when either end is `id`.
+ */
 export function edgeTouches(edge: MapEdge, id: string | null): boolean {
   return id !== null && (edge.from === id || edge.to === id);
 }
@@ -179,6 +196,11 @@ export type MapDirection = 'up' | 'down' | 'left' | 'right';
  *
  * Distance along the direction counts fully and sideways drift counts double,
  * so a node straight ahead wins over a closer one off to the side.
+ *
+ * @param fromId - The node to move from.
+ * @param direction - The arrow key direction.
+ * @param nodes - The nodes to choose among.
+ * @returns The nearest node id that way, or undefined.
  */
 export function nearestInDirection(
   fromId: string,
@@ -226,6 +248,10 @@ export interface EdgeGeometry {
 /**
  * The drawing for an edge: a vertical S-curve between tiers, or a straight run
  * between the facing sides of two nodes in the same tier.
+ *
+ * @param from - The edge's source node.
+ * @param to - The edge's target node.
+ * @returns The SVG path with its start, end and midpoint.
  */
 export function edgeGeometry(from: MapNode, to: MapNode): EdgeGeometry {
   if (from.y === to.y) {
@@ -251,7 +277,13 @@ export function edgeGeometry(from: MapNode, to: MapNode): EdgeGeometry {
   };
 }
 
-/** The sentence a screen reader hears for a node, connections included. */
+/**
+ * The sentence a screen reader hears for a node, connections included.
+ *
+ * @param node - The node to describe.
+ * @param edges - The edges to list connections from.
+ * @returns The accessible description.
+ */
 export function nodeDescription(
   node: MapNode,
   edges: MapEdge[] = MAP_EDGES
@@ -271,7 +303,12 @@ export function nodeDescription(
   return `${parts.join('. ')}.`;
 }
 
-/** The case study slug a node links to, if it links to one. */
+/**
+ * The case study slug a node links to, if it links to one.
+ *
+ * @param node - The node.
+ * @returns The slug, or undefined when the node links elsewhere or nowhere.
+ */
 export function nodeCaseStudySlug(node: MapNode): string | undefined {
   return node.href?.startsWith('/work/')
     ? node.href.slice('/work/'.length)
