@@ -10,7 +10,11 @@ import {
 } from '../components/sections';
 import { useDocumentMeta } from '../hooks';
 
-/** The public home page: the system map, then the rest section by section. */
+/**
+ * The public home page: the system map, then the rest section by section.
+ *
+ * @returns The home page.
+ */
 const Home: React.FC = () => {
   useDocumentMeta({});
   return (

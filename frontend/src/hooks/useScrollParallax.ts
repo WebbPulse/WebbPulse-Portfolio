@@ -5,6 +5,9 @@ import { useReducedMotion } from './useReducedMotion';
  * Returns the current vertical scroll offset multiplied by `speed`.
  * Use as a translateY value for a subtle parallax effect.
  * Disabled (returns 0) under prefers-reduced-motion.
+ *
+ * @param speed - The multiplier applied to the scroll offset.
+ * @returns The parallax offset in pixels.
  */
 export function useScrollParallax(speed: number = 0.2): number {
   const reducedMotion = useReducedMotion();

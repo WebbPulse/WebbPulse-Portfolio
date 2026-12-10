@@ -22,6 +22,8 @@ const REVEAL_CLASS: Record<RevealState, string> = {
  * so it shows without JS. After hydration, and only when motion is allowed,
  * an element that starts below the viewport is hidden and fades in once it
  * scrolls into view. Anything already on screen stays as it is.
+ *
+ * @returns The ref to attach and the class that hides or reveals the element.
  */
 export function useInViewReveal<T extends HTMLElement = HTMLDivElement>({
   threshold = 0.15,

@@ -1,6 +1,11 @@
 import type { PublicFigure } from '../../services/api';
 
-/** The time of day a figure was read, or nothing when it does not parse. */
+/**
+ * The time of day a figure was read, or nothing when it does not parse.
+ *
+ * @param iso - The ISO timestamp the figure was read at.
+ * @returns The time of day in UTC, or an empty string.
+ */
 export const asOfTime = (iso: string): string => {
   const time = Date.parse(iso);
   if (Number.isNaN(time)) return '';
@@ -12,7 +17,12 @@ export const asOfTime = (iso: string): string => {
   });
 };
 
-/** The newest `as_of` among the figures, which is when they were last read, or nothing. */
+/**
+ * The newest `as_of` among the figures, which is when they were last read, or nothing.
+ *
+ * @param figures - The figures to scan.
+ * @returns The newest `as_of`, or an empty string.
+ */
 export const latestAsOf = (figures: PublicFigure[]): string => {
   let latest = '';
   let latestTime = Number.NEGATIVE_INFINITY;
@@ -26,7 +36,12 @@ export const latestAsOf = (figures: PublicFigure[]): string => {
   return latest;
 };
 
-/** The value a figure shows, with site statuses spelled out. */
+/**
+ * The value a figure shows, with site statuses spelled out.
+ *
+ * @param figure - The figure to show.
+ * @returns The display value.
+ */
 export const figureValue = (figure: PublicFigure): string =>
   figure.id.startsWith('status-')
     ? figure.value === 'up'

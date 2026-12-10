@@ -7,7 +7,11 @@ import { useDocumentMeta } from '../../hooks';
 import { MonoLabel, Sheet } from '../drawing';
 import { PostRow } from './PostRow';
 
-/** A category filter chip. */
+/**
+ * A category filter chip.
+ *
+ * @returns The chip as a toggle button.
+ */
 const FilterChip: React.FC<{
   active: boolean;
   onClick: () => void;
@@ -27,7 +31,11 @@ const FilterChip: React.FC<{
   </button>
 );
 
-/** The full blog index at its own route. */
+/**
+ * The full blog index at its own route.
+ *
+ * @returns The blog index page.
+ */
 export const BlogList: React.FC = () => {
   useDocumentMeta({
     title: 'Writing',

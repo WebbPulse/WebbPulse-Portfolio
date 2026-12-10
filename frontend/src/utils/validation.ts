@@ -1,15 +1,31 @@
-/** Reports whether a string looks like an email address. */
+/**
+ * Reports whether a string looks like an email address.
+ *
+ * @param email - The string to check.
+ * @returns True when it looks like an email address.
+ */
 export const validateEmail = (email: string): boolean => {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
 };
 
-/** Reports whether a value has non-whitespace content. */
+/**
+ * Reports whether a value has non-whitespace content.
+ *
+ * @param value - The string to check.
+ * @returns True when it has non-whitespace content.
+ */
 export const validateRequired = (value: string): boolean => {
   return value.trim().length > 0;
 };
 
-/** Reports whether a string is at least `minLength` characters. */
+/**
+ * Reports whether a string is at least `minLength` characters.
+ *
+ * @param value - The string to check.
+ * @param minLength - The minimum length.
+ * @returns True when it is long enough.
+ */
 export const validateMinLength = (
   value: string,
   minLength: number
@@ -17,7 +33,13 @@ export const validateMinLength = (
   return value.length >= minLength;
 };
 
-/** Reports whether a string is at most `maxLength` characters. */
+/**
+ * Reports whether a string is at most `maxLength` characters.
+ *
+ * @param value - The string to check.
+ * @param maxLength - The maximum length.
+ * @returns True when it is short enough.
+ */
 export const validateMaxLength = (
   value: string,
   maxLength: number
@@ -25,7 +47,12 @@ export const validateMaxLength = (
   return value.length <= maxLength;
 };
 
-/** Reports whether a string parses as a URL. */
+/**
+ * Reports whether a string parses as a URL.
+ *
+ * @param url - The string to check.
+ * @returns True when it parses as a URL.
+ */
 export const validateUrl = (url: string): boolean => {
   try {
     new URL(url);
@@ -38,6 +65,10 @@ export const validateUrl = (url: string): boolean => {
 /**
  * Applies a field's rules in order and returns the first failure message,
  * or null when the value passes every rule.
+ *
+ * @param field - The field name used in the message.
+ * @param value - The value to check.
+ * @returns The first failure message, or null.
  */
 export const getValidationError = (
   field: string,

@@ -39,7 +39,12 @@ export const LAZY_PAGES: LazyPage[] = [
   PrivacyPage,
 ];
 
-/** The split page a pathname renders, if it renders one. */
+/**
+ * The split page a pathname renders, if it renders one.
+ *
+ * @param pathname - The path.
+ * @returns The lazy page, or undefined when the path renders the home or not found page.
+ */
 export function lazyPageFor(pathname: string): LazyPage | undefined {
   const path = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
   if (path === '/blog') return BlogListPage;
@@ -49,7 +54,11 @@ export function lazyPageFor(pathname: string): LazyPage | undefined {
   return undefined;
 }
 
-/** Loads the chunk for the page a pathname renders, if it is split out. */
+/**
+ * Loads the chunk for the page a pathname renders, if it is split out.
+ *
+ * @param pathname - The path.
+ */
 export async function preloadPageFor(pathname: string): Promise<void> {
   await lazyPageFor(pathname)?.preload();
 }

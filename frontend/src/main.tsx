@@ -4,7 +4,12 @@ import { installChunkRecovery } from '@webbpulse/app-shell';
 import App from './App.tsx';
 import { preloadPageFor } from './routing/pages';
 
-/** A pathname without its trailing slash, keeping the root as `/`. */
+/**
+ * A pathname without its trailing slash, keeping the root as `/`.
+ *
+ * @param path - The pathname.
+ * @returns The pathname without a trailing slash.
+ */
 const normalise = (path: string): string =>
   path.length > 1 ? path.replace(/\/+$/, '') || '/' : path;
 

@@ -14,7 +14,14 @@ import type {
 type Direction = 'asc' | 'desc';
 type SortSpec<T> = [keyof T, Direction];
 
-/** Compares two field values, placing a missing value last either way. */
+/**
+ * Compares two field values, placing a missing value last either way.
+ *
+ * @param a - The first value.
+ * @param b - The second value.
+ * @param direction - Ascending or descending.
+ * @returns A negative number, zero or a positive number, as for `Array.prototype.sort`.
+ */
 function compareValues(a: unknown, b: unknown, direction: Direction): number {
   const aMissing = a === undefined || a === null;
   const bMissing = b === undefined || b === null;
@@ -37,6 +44,10 @@ function compareValues(a: unknown, b: unknown, direction: Direction): number {
  *
  * Mirrors the API's ordering, so ties fall back to `id` and a listing reads the
  * same as it did when it was served.
+ *
+ * @param items - The items to sort; left unchanged.
+ * @param specs - The sort fields, most significant first.
+ * @returns A sorted copy.
  */
 export function orderBy<T extends { id: number }>(
   items: readonly T[],
@@ -71,6 +82,10 @@ export interface ContentSelectors {
  *
  * Every list comes back sorted the way the API sorted it, and only posts with a
  * `published_at` are public.
+ *
+ * @param sources - The typed site content.
+ * @param caseStudies - The parsed case studies.
+ * @returns The content selectors.
  */
 export function createSelectors(
   sources: ContentSources,

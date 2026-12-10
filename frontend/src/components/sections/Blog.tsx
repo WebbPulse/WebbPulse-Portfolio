@@ -4,7 +4,11 @@ import { getPublishedPosts } from '../../content';
 import { SectionHeading, Sheet } from '../drawing';
 import { PostRow } from './PostRow';
 
-/** The recent posts teaser on the single page site. */
+/**
+ * The recent posts teaser on the single page site.
+ *
+ * @returns The blog teaser section.
+ */
 export const Blog: React.FC = () => {
   const published = getPublishedPosts();
   const featured = published[0];

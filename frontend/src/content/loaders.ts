@@ -13,19 +13,36 @@ const workFiles = import.meta.glob<string>('./work/*.md', {
   eager: true,
 });
 
-/** The file name of a content path without its folder or `.md` extension. */
+/**
+ * The file name of a content path without its folder or `.md` extension.
+ *
+ * @param path - The content file's path.
+ * @returns The bare file name.
+ */
 export function slugFromPath(path: string): string {
   const name = path.split('/').pop() ?? path;
   return name.replace(/\.md$/, '');
 }
 
-/** Reads a frontmatter field, treating an empty value as absent. */
+/**
+ * Reads a frontmatter field, treating an empty value as absent.
+ *
+ * @param data - The parsed frontmatter.
+ * @param key - The field to read.
+ * @returns The value, or undefined when it is missing or empty.
+ */
 function field(data: Record<string, string>, key: string): string | undefined {
   const value = data[key];
   return value === undefined || value === '' ? undefined : value;
 }
 
-/** Finds the category a post's `category` frontmatter names by slug or name. */
+/**
+ * Finds the category a post's `category` frontmatter names by slug or name.
+ *
+ * @param categories - The known categories.
+ * @param value - The `category` frontmatter, if set.
+ * @returns The matching category, or undefined.
+ */
 function resolveCategory(
   categories: Category[],
   value: string | undefined
@@ -43,6 +60,10 @@ function resolveCategory(
  * The slug comes from frontmatter or else the file name, a post marked
  * `draft: true` loses its `published_at`, and ids follow path order unless the
  * frontmatter sets one.
+ *
+ * @param files - Raw markdown keyed by file path.
+ * @param categories - The known categories.
+ * @returns The posts, in path order.
  */
 export function buildPosts(
   files: Record<string, string>,
@@ -81,7 +102,12 @@ export function buildPosts(
     });
 }
 
-/** Builds case studies from raw markdown files keyed by path. */
+/**
+ * Builds case studies from raw markdown files keyed by path.
+ *
+ * @param files - Raw markdown keyed by file path.
+ * @returns The case studies, in path order.
+ */
 export function buildCaseStudies(files: Record<string, string>): CaseStudy[] {
   return Object.keys(files)
     .sort()
@@ -95,6 +121,9 @@ export function buildCaseStudies(files: Record<string, string>): CaseStudy[] {
  * Every blog post file under `content/blog`, parsed against `categories`,
  * frontmatter only. The bodies stay out of the main bundle; `blogBodies`
  * loads them for the post page.
+ *
+ * @param categories - The known categories.
+ * @returns The posts, without bodies.
  */
 export function loadPosts(categories: Category[]): BlogPost[] {
   return buildPosts(blogFiles, categories);
@@ -104,6 +133,8 @@ export function loadPosts(categories: Category[]): BlogPost[] {
  * Every case study file under `content/work`, frontmatter only. The bodies
  * stay out of the main bundle; `has_write_up` says whether one exists, and
  * `caseStudyBodies` loads them for the case study page.
+ *
+ * @returns The case studies, without bodies.
  */
 export function loadCaseStudies(): CaseStudy[] {
   return buildCaseStudies(workFiles);

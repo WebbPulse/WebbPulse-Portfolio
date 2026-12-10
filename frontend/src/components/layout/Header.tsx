@@ -15,13 +15,21 @@ interface HeaderProps {
   navigationItems?: NavigationItem[];
 }
 
-/** True on Apple platforms, where the menu shortcut reads as the Command key. */
+/**
+ * True on Apple platforms, where the menu shortcut reads as the Command key.
+ *
+ * @returns True when the user agent names a Mac, iPhone, iPad or iPod.
+ */
 function isApplePlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
   return /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
 }
 
-/** The registration mark used as the site mark beside the name. */
+/**
+ * The registration mark used as the site mark beside the name.
+ *
+ * @returns The site mark as an inline SVG.
+ */
 const SiteMark: React.FC = () => (
   <svg
     className="h-5 w-5 text-accent"
@@ -40,6 +48,8 @@ const SiteMark: React.FC = () => (
  * The sun and moon glyphs for the theme switch. Both are drawn and the
  * document theme picks one, so the prerendered button never shows the wrong
  * glyph before hydration.
+ *
+ * @returns Both glyphs, one shown per theme.
  */
 const ThemeGlyph: React.FC = () => (
   <>
@@ -70,6 +80,8 @@ const ThemeGlyph: React.FC = () => (
 /**
  * The sticky site header: name and role, section navigation, the theme switch
  * and the command menu button (also bound to Cmd+K or Ctrl+K).
+ *
+ * @returns The header element with its command menu.
  */
 const Header: React.FC<HeaderProps> = ({ navigationItems = SITE_NAV }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);

@@ -8,7 +8,11 @@ import type {
 } from '../../content';
 import { MonoLabel, SectionHeading, Sheet } from '../drawing';
 
-/** One role on the timeline: period beside the spine, notes to its right. */
+/**
+ * One role on the timeline: period beside the spine, notes to its right.
+ *
+ * @returns The timeline row.
+ */
 const ExperienceRow: React.FC<{ item: ExperienceType; index: number }> = ({
   item,
   index,
@@ -71,7 +75,11 @@ const ExperienceRow: React.FC<{ item: ExperienceType; index: number }> = ({
   );
 };
 
-/** One school as a title block cell. */
+/**
+ * One school as a title block cell.
+ *
+ * @returns The cell element.
+ */
 const EducationCell: React.FC<{ item: EducationType }> = ({ item }) => (
   <li className="border-b border-r border-line p-5">
     <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
@@ -94,7 +102,11 @@ const EducationCell: React.FC<{ item: EducationType }> = ({ item }) => (
   </li>
 );
 
-/** One certification as a row of the credentials table. */
+/**
+ * One certification as a row of the credentials table.
+ *
+ * @returns The table row.
+ */
 const CertificationRow: React.FC<{ item: CertificationType }> = ({ item }) => {
   const year = item.issued_date?.slice(0, 4);
   return (
@@ -124,7 +136,11 @@ const CertificationRow: React.FC<{ item: CertificationType }> = ({ item }) => {
   );
 };
 
-/** A small sub-heading inside the section, with a running rule. */
+/**
+ * A small sub-heading inside the section, with a running rule.
+ *
+ * @returns The sub-heading element.
+ */
 const SubHeading: React.FC<{ label: string; title: string }> = ({
   label,
   title,
@@ -136,7 +152,11 @@ const SubHeading: React.FC<{ label: string; title: string }> = ({
   </div>
 );
 
-/** The work history, with education and certifications. */
+/**
+ * The work history, with education and certifications.
+ *
+ * @returns The experience section.
+ */
 export const Experience: React.FC = () => {
   const experience = getExperience();
   const education = getEducation();

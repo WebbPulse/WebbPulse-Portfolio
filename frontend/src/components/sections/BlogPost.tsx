@@ -8,7 +8,12 @@ import { useClientValue, useDocumentMeta } from '../../hooks';
 import { processMarkdown, extractHeadings } from '../../utils/markdown';
 import { MonoLabel, Sheet } from '../drawing';
 
-/** A date in long form. */
+/**
+ * A date in long form.
+ *
+ * @param iso - The ISO date.
+ * @returns The date in US long form, such as `December 9, 2026`.
+ */
 const longDate = (iso: string): string =>
   new Date(iso).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -17,11 +22,19 @@ const longDate = (iso: string): string =>
     timeZone: 'UTC',
   });
 
-/** True when the browser offers the native share sheet. */
+/**
+ * True when the browser offers the native share sheet.
+ *
+ * @returns True when `navigator.share` exists.
+ */
 const browserCanShare = (): boolean =>
   typeof navigator !== 'undefined' && 'share' in navigator;
 
-/** A centred message in place of a post that does not exist. */
+/**
+ * A centred message in place of a post that does not exist.
+ *
+ * @returns The message in the public shell.
+ */
 const Placeholder: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <PublicShell>
     <main
@@ -34,7 +47,11 @@ const Placeholder: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </PublicShell>
 );
 
-/** Share and copy link controls for the current page. */
+/**
+ * Share and copy link controls for the current page.
+ *
+ * @returns The share and copy buttons.
+ */
 const ShareControls: React.FC<{ title: string }> = ({ title }) => {
   const [copied, setCopied] = useState(false);
   const canShare = useClientValue(browserCanShare, false);
@@ -70,7 +87,11 @@ const ShareControls: React.FC<{ title: string }> = ({ title }) => {
   );
 };
 
-/** One blog post, resolved from the slug in the route. */
+/**
+ * One blog post, resolved from the slug in the route.
+ *
+ * @returns The post page, or a placeholder when the slug matches no post.
+ */
 export const BlogPost: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const post = slug ? getPostBySlug(slug) : undefined;

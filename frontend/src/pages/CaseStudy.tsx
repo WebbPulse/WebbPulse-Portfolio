@@ -18,7 +18,11 @@ import { extractHeadings, processMarkdown } from '../utils/markdown';
 /** Every case study, for the see also list. */
 const ALL_CASE_STUDIES = listCaseStudies(loadCaseStudies());
 
-/** One man page section: a mono name in the gutter and its content. */
+/**
+ * One man page section: a mono name in the gutter and its content.
+ *
+ * @returns The section element.
+ */
 const Section: React.FC<{
   name: string;
   id?: string;
@@ -39,7 +43,11 @@ const Section: React.FC<{
   </section>
 );
 
-/** The running header and footer line of a man page. */
+/**
+ * The running header and footer line of a man page.
+ *
+ * @returns The header or footer line.
+ */
 const ManLine: React.FC<{ left: string; centre: string; right: string }> = ({
   left,
   centre,
@@ -55,7 +63,11 @@ const ManLine: React.FC<{ left: string; centre: string; right: string }> = ({
   </div>
 );
 
-/** The page for a slug that has neither a case study nor a project. */
+/**
+ * The page for a slug that has neither a case study nor a project.
+ *
+ * @returns The missing entry page.
+ */
 const MissingCaseStudy: React.FC = () => (
   <Sheet className="py-20 sm:py-28">
     <MonoLabel as="p">No entry</MonoLabel>
@@ -72,7 +84,11 @@ const MissingCaseStudy: React.FC = () => (
   </Sheet>
 );
 
-/** The man page body for one resolved case study. */
+/**
+ * The man page body for one resolved case study.
+ *
+ * @returns The man page body.
+ */
 const CaseStudyBody: React.FC<{ view: CaseStudyView }> = ({ view }) => {
   const name = manName(view.slug);
   const headings = useMemo(
@@ -254,6 +270,8 @@ const CaseStudyBody: React.FC<{ view: CaseStudyView }> = ({ view }) => {
  *
  * The case study file supplies the write-up and the project entry fills any
  * gaps, so either one alone renders a page.
+ *
+ * @returns The case study page, or the missing entry page.
  */
 export const CaseStudy: React.FC = () => {
   const { slug = '' } = useParams<{ slug: string }>();

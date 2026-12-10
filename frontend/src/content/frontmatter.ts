@@ -6,7 +6,12 @@ export interface ParsedMarkdown {
 
 const FENCE = '---';
 
-/** Strips one pair of matching single or double quotes around a value. */
+/**
+ * Strips one pair of matching single or double quotes around a value.
+ *
+ * @param value - The raw value.
+ * @returns The value without its surrounding quotes.
+ */
 function unquote(value: string): string {
   const first = value[0];
   if (
@@ -24,6 +29,9 @@ function unquote(value: string): string {
  *
  * Only single line scalar values are read, which is all the content files use.
  * A file without a leading `---` fence is all body.
+ *
+ * @param raw - The whole markdown file.
+ * @returns The frontmatter fields and the body.
  */
 export function parseFrontmatter(raw: string): ParsedMarkdown {
   const text = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
