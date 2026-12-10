@@ -4,6 +4,11 @@ import { useReducedMotion } from './useReducedMotion';
 /**
  * Counts from 0 up to `target` once `start` becomes true. RAF-driven.
  * Snaps to target immediately under prefers-reduced-motion.
+ *
+ * @param target - The number to count up to.
+ * @param start - Whether to start counting.
+ * @param durationMs - How long the count takes, in milliseconds.
+ * @returns The current count.
  */
 export function useCountUp(target: number, start: boolean, durationMs = 1200) {
   const reducedMotion = useReducedMotion();

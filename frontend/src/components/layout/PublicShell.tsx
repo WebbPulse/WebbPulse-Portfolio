@@ -13,6 +13,8 @@ interface PublicShellProps {
 /**
  * The frame every public page sits in: the drawing grid, the header and the
  * footer. The page supplies its own `main` with `id="main"` for the skip link.
+ *
+ * @returns The page wrapped in the grid, header and footer.
  */
 export const PublicShell: React.FC<PublicShellProps> = ({
   navigationItems = SITE_NAV,

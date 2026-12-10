@@ -4,7 +4,11 @@ import { PublicShell } from '../components/layout';
 import { MonoLabel, RegistrationMarks, Sheet } from '../components/drawing';
 import { useDocumentMeta } from '../hooks';
 
-/** The catch-all page for a URL that matches no route. */
+/**
+ * The catch-all page for a URL that matches no route.
+ *
+ * @returns The not found page.
+ */
 export const NotFound: React.FC = () => {
   useDocumentMeta({ title: 'Page not found', noindex: true });
   return (

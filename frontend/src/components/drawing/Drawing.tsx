@@ -6,14 +6,22 @@ interface DrawingProps {
   children?: React.ReactNode;
 }
 
-/** A small uppercase mono annotation, the way a drawing labels its parts. */
+/**
+ * A small uppercase mono annotation, the way a drawing labels its parts.
+ *
+ * @returns The label in the requested element.
+ */
 export const MonoLabel: React.FC<
   DrawingProps & { as?: 'span' | 'p' | 'div' | 'dt' | 'dd' | 'h2' }
 > = ({ as: Tag = 'span', className = '', children }) => (
   <Tag className={`mono-label ${className}`}>{children}</Tag>
 );
 
-/** One crosshair registration mark, drawn at a corner of a framed area. */
+/**
+ * One crosshair registration mark, drawn at a corner of a framed area.
+ *
+ * @returns The mark as an inline SVG.
+ */
 const Mark: React.FC<{ className: string }> = ({ className }) => (
   <svg
     className={`absolute h-3 w-3 text-line-strong ${className}`}
@@ -31,6 +39,8 @@ const Mark: React.FC<{ className: string }> = ({ className }) => (
  * Corner registration marks for a relatively positioned parent.
  *
  * Purely decorative, so it is hidden from assistive technology.
+ *
+ * @returns The four corner marks.
  */
 export const RegistrationMarks: React.FC<{ inset?: 'edge' | 'outside' }> = ({
   inset = 'outside',
@@ -58,7 +68,11 @@ export const RegistrationMarks: React.FC<{ inset?: 'edge' | 'outside' }> = ({
   );
 };
 
-/** A horizontal dimension line with end ticks and a mono label in the gap. */
+/**
+ * A horizontal dimension line with end ticks and a mono label in the gap.
+ *
+ * @returns The dimension line with its label.
+ */
 export const DimensionLine: React.FC<{ label: string; className?: string }> = ({
   label,
   className = '',
@@ -86,6 +100,8 @@ export interface TitleBlockRow {
  *
  * Rendered as a description list so each value keeps its label for screen
  * readers.
+ *
+ * @returns The title block as a description list.
  */
 export const TitleBlock: React.FC<{
   rows: TitleBlockRow[];
@@ -115,7 +131,11 @@ export const TitleBlock: React.FC<{
   );
 };
 
-/** The page width and gutters every sheet of the site shares. */
+/**
+ * The page width and gutters every sheet of the site shares.
+ *
+ * @returns The width-constrained wrapper around the children.
+ */
 export const Sheet: React.FC<DrawingProps> = ({ className = '', children }) => (
   <div className={`mx-auto w-full max-w-6xl px-4 sm:px-8 ${className}`}>
     {children}
@@ -126,6 +146,8 @@ export const Sheet: React.FC<DrawingProps> = ({ className = '', children }) => (
  * A numbered section heading: sheet index, label, title and a hairline rule.
  *
  * The index and label read like a drawing's sheet reference.
+ *
+ * @returns The heading with its index, label and rule.
  */
 export const SectionHeading: React.FC<{
   index: string;
@@ -161,6 +183,8 @@ export const SectionHeading: React.FC<{
 /**
  * The amber dot that marks a live value. Amber means live and nothing else on
  * this site, so only use it beside data that is actually streamed or polled.
+ *
+ * @returns The dot element.
  */
 export const LiveDot: React.FC<{ className?: string }> = ({
   className = '',
@@ -171,7 +195,11 @@ export const LiveDot: React.FC<{ className?: string }> = ({
   />
 );
 
-/** A hairline bordered panel on raised paper, the base card of the site. */
+/**
+ * A hairline bordered panel on raised paper, the base card of the site.
+ *
+ * @returns The panel wrapping the children.
+ */
 export const Panel: React.FC<
   DrawingProps & { as?: 'div' | 'article' | 'section' | 'li' }
 > = ({ as: Tag = 'div', className = '', children }) => (

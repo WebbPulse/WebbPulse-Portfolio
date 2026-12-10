@@ -17,6 +17,8 @@ const UNDER_CONSTRUCTION = false;
 /**
  * The route table, or the holding page when the site is switched off. Shared
  * by the browser router and the build-time prerender.
+ *
+ * @returns The routes element, or the holding page.
  */
 export function AppRoutes() {
   return (
@@ -45,7 +47,11 @@ export function AppRoutes() {
   );
 }
 
-/** The application in the browser router. */
+/**
+ * The application in the browser router.
+ *
+ * @returns The routes wrapped in a browser router.
+ */
 function App() {
   return (
     <Router>

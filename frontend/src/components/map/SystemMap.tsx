@@ -34,13 +34,27 @@ const ARROWS: Record<string, MapDirection> = {
   ArrowRight: 'right',
 };
 
-/** A percentage of the map's width. */
+/**
+ * A percentage of the map's width.
+ *
+ * @param x - A horizontal position in map units.
+ * @returns The position as a CSS percentage.
+ */
 const pctX = (x: number): string => `${(x / MAP_VIEWBOX.width) * 100}%`;
 
-/** A percentage of the map's height. */
+/**
+ * A percentage of the map's height.
+ *
+ * @param y - A vertical position in map units.
+ * @returns The position as a CSS percentage.
+ */
 const pctY = (y: number): string => `${(y / MAP_VIEWBOX.height) * 100}%`;
 
-/** The live figure line inside a node, or nothing when there is none. */
+/**
+ * The live figure line inside a node, or nothing when there is none.
+ *
+ * @returns The figure line, or nothing.
+ */
 const NodeFigure: React.FC<{ figure: PublicFigure | undefined }> = ({
   figure,
 }) =>
@@ -54,6 +68,8 @@ const NodeFigure: React.FC<{ figure: PublicFigure | undefined }> = ({
 /**
  * The lines a node shows: kind, label and facts. Nothing truncates; facts
  * wrap between items, so a long pair takes a second line.
+ *
+ * @returns The node's kind, label and facts.
  */
 const NodeBody: React.FC<{
   node: MapNode;
@@ -85,6 +101,8 @@ const NodeBody: React.FC<{
  * Hover or focus lights a node and its connections. Arrow keys move between
  * nodes by position, Home and End jump to the ends, and Enter opens the case
  * study. Below the `lg` breakpoint the same data renders as a vertical list.
+ *
+ * @returns The map on wide screens and the list below `lg`.
  */
 export const SystemMap: React.FC<SystemMapProps> = ({ figures }) => {
   const location = useLocation();
@@ -100,8 +118,13 @@ export const SystemMap: React.FC<SystemMapProps> = ({ figures }) => {
     [activeId]
   );
 
-  const focusNodeState = (location.state as { focusNode?: unknown } | null)
-    ?.focusNode;
+  const routeState: unknown = location.state;
+  const focusNodeState =
+    typeof routeState === 'object' &&
+    routeState !== null &&
+    'focusNode' in routeState
+      ? routeState.focusNode
+      : undefined;
   const focusTarget = typeof focusNodeState === 'string' ? focusNodeState : '';
 
   useEffect(() => {

@@ -29,7 +29,11 @@ const TIER_META: Record<SkillTier, { label: string; description: string }> = {
 
 const TIER_ORDER: SkillTier[] = ['core', 'working', 'familiar'];
 
-/** The tier mark: filled, half filled or outlined, like a drawing symbol. */
+/**
+ * The tier mark: filled, half filled or outlined, like a drawing symbol.
+ *
+ * @returns The glyph as an inline SVG.
+ */
 const TierGlyph: React.FC<{ tier: SkillTier; className?: string }> = ({
   tier,
   className = '',
@@ -53,7 +57,11 @@ const TierGlyph: React.FC<{ tier: SkillTier; className?: string }> = ({
   return <span aria-hidden="true" className={`${base} ${className}`} />;
 };
 
-/** One skill as an inline entry with its tier mark. */
+/**
+ * One skill as an inline entry with its tier mark.
+ *
+ * @returns The list item.
+ */
 const SkillItem: React.FC<{ skill: Skill }> = ({ skill }) => {
   const tierMeta = TIER_META[skill.tier];
   return (
@@ -68,7 +76,11 @@ const SkillItem: React.FC<{ skill: Skill }> = ({ skill }) => {
   );
 };
 
-/** The key to the tier marks. */
+/**
+ * The key to the tier marks.
+ *
+ * @returns The legend list.
+ */
 const TierLegend: React.FC = () => (
   <ul
     className="flex flex-wrap items-center gap-x-6 gap-y-2"
@@ -87,7 +99,11 @@ const TierLegend: React.FC = () => (
   </ul>
 );
 
-/** The skills, one compact row per category with tier marks. */
+/**
+ * The skills, one compact row per category with tier marks.
+ *
+ * @returns The skills section.
+ */
 export const Skills: React.FC = () => {
   const allSkills = getSkills();
   const grouped = new Map<SkillCategory, Skill[]>();

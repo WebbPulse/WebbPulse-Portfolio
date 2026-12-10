@@ -1,4 +1,8 @@
-/** Social platform keys that `SocialIcon` can render an icon for. */
+/**
+ * Social platform keys that `SocialIcon` can render an icon for.
+ *
+ * @returns The supported platform keys.
+ */
 export const getSupportedPlatforms = (): string[] => {
   return [
     'github',

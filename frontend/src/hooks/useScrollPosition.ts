@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
 
-/** The current vertical scroll offset. */
+/**
+ * The current vertical scroll offset.
+ *
+ * @returns The scroll offset in pixels.
+ */
 export const useScrollPosition = () => {
   const [scrollPosition, setScrollPosition] = useState(0);
 

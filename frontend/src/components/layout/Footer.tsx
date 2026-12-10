@@ -7,6 +7,8 @@ import { MonoLabel, Sheet } from '../drawing';
 /**
  * The site footer, drawn as the title block of the sheet: who drew it, the
  * contact links from site content, and the privacy page.
+ *
+ * @returns The footer element.
  */
 const Footer: React.FC = () => {
   const data = getSiteContent();

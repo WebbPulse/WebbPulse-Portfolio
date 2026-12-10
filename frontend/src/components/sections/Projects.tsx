@@ -5,7 +5,11 @@ import { listWork, manName, type WorkEntry } from '../../content/caseStudies';
 import { loadCaseStudies } from '../../content/loaders';
 import { MonoLabel, SectionHeading, Sheet } from '../drawing';
 
-/** One row of the work index, linking to its case study page. */
+/**
+ * One row of the work index, linking to its case study page.
+ *
+ * @returns The row element.
+ */
 const WorkRow: React.FC<{ entry: WorkEntry; index: number }> = ({
   entry,
   index,
@@ -50,7 +54,11 @@ const WorkRow: React.FC<{ entry: WorkEntry; index: number }> = ({
   </li>
 );
 
-/** The work index: case studies first, then the other projects. */
+/**
+ * The work index: case studies first, then the other projects.
+ *
+ * @returns The work index section.
+ */
 export const Projects: React.FC = () => {
   const work = listWork(loadCaseStudies(), getProjects());
 

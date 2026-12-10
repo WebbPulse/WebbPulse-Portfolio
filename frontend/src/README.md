@@ -51,7 +51,6 @@ Page-level components that compose sections and layout:
 Custom React hooks for reusable logic:
 
 - `useScrollPosition.ts` - Hook for tracking scroll position
-- `useLocalStorage.ts` - Hook for localStorage management
 
 ## Utils (`utils/`)
 
@@ -82,7 +81,7 @@ import { Header, Footer } from './components/layout';
 import { Hero } from './components/sections';
 
 // Import hooks
-import { useScrollPosition, useLocalStorage } from './hooks';
+import { useScrollPosition } from './hooks';
 
 // Import utilities
 import { validateEmail } from './utils';

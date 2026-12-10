@@ -11,11 +11,21 @@ export interface ProcessMarkdownOptions {
   styled?: boolean;
 }
 
-/** The anchor id for a heading, matching {@link extractHeadings}. */
+/**
+ * The anchor id for a heading, matching {@link extractHeadings}.
+ *
+ * @param text - The heading text.
+ * @returns The slug used as the anchor id.
+ */
 const headingId = (text: string): string =>
   text.toLowerCase().replace(/[^\w]+/g, '-');
 
-/** Give each h2 and h3 the id its table of contents entry links to. */
+/**
+ * Give each h2 and h3 the id its table of contents entry links to.
+ *
+ * @param html - The rendered HTML.
+ * @returns The HTML with h2 and h3 ids.
+ */
 const addHeadingIds = (html: string): string =>
   html.replace(
     /<h([23])>([\s\S]*?)<\/h\1>/g,
@@ -36,12 +46,15 @@ const addHeadingIds = (html: string): string =>
  * Convert markdown content to sanitized HTML. By default each element carries
  * Tailwind classes; with `styled: false` the HTML is left bare for a themed
  * prose container, and h2 and h3 get anchor ids.
+ *
+ * @param markdown - The markdown source.
+ * @returns The sanitized HTML.
  */
 export const processMarkdown = (
   markdown: string,
   { styled = true }: ProcessMarkdownOptions = {}
 ): string => {
-  const html = marked(markdown) as string;
+  const html = marked.parse(markdown, { async: false });
 
   let sanitizedHtml = html;
   if (typeof window !== 'undefined' && DOMPurify.sanitize) {

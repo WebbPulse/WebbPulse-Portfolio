@@ -26,7 +26,11 @@ export interface SocialIconProps {
   size?: number;
 }
 
-/** The brand icon for a social platform, by platform key. */
+/**
+ * The brand icon for a social platform, by platform key.
+ *
+ * @returns The platform's icon, or a globe for an unknown platform.
+ */
 export const SocialIcon: React.FC<SocialIconProps> = ({
   platform,
   className = 'w-6 h-6',
