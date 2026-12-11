@@ -27,7 +27,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "@types/dompurify": "^3.2.0",
     "@types/marked": "^5.0.2",
-    "@webbpulse/api-client": ">=0.11.0 <1",
+    "@webbpulse/api-client": "^0.27.0",
     "@webbpulse/app-shell": "0.2.0",
     "@webbpulse/config": ">=0.11.0 <1",
     "dompurify": "^3.5.1",
