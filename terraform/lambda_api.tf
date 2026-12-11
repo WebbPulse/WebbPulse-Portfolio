@@ -23,6 +23,8 @@ module "api_lambda" {
 
   timeout = 15
 
+  web_adapter_readiness_check_path = "/"
+
   environment_variables = merge(local.lambda_shared_environment, {
     SERVICE_NAME = "webbpulse-portfolio-public"
   })
