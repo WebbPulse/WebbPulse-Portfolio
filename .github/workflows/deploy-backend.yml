@@ -90,6 +90,9 @@ jobs:
       s3-object-version: ${{ needs.zip.outputs.s3-object-version }}
       source-code-hash: ${{ needs.zip.outputs.source-code-hash }}
       deploy-targets-variable: LAMBDA_DEPLOY_TARGETS
+      canary-variable: LAMBDA_CANARY
+      canary-wait-minutes: 15
+      timeout-minutes: 25
       smoke-invoke-function: webbpulse-${{ needs.zip-gate.outputs.environment }}-api
       smoke-invoke-path: /health
       aws-region: us-west-2
