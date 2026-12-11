@@ -13,7 +13,8 @@ import {
 } from '../content/caseStudies';
 import { loadCaseStudies } from '../content/loaders';
 import { useDocumentMeta } from '../hooks';
-import { extractHeadings, processMarkdown } from '../utils/markdown';
+import { Markdown } from '../components/common';
+import { extractHeadings } from '../utils/markdown';
 
 /** Every case study, for the see also list. */
 const ALL_CASE_STUDIES = listCaseStudies(loadCaseStudies());
@@ -96,11 +97,6 @@ const CaseStudyBody: React.FC<{ view: CaseStudyView }> = ({ view }) => {
       view.hasWriteUp
         ? extractHeadings(view.body).filter((h) => h.level === 2)
         : [],
-    [view.hasWriteUp, view.body]
-  );
-  const html = useMemo(
-    () =>
-      view.hasWriteUp ? processMarkdown(view.body, { styled: false }) : '',
     [view.hasWriteUp, view.body]
   );
   const others = useMemo(
@@ -216,9 +212,9 @@ const CaseStudyBody: React.FC<{ view: CaseStudyView }> = ({ view }) => {
           }
         >
           {view.hasWriteUp ? (
-            <div
+            <Markdown
+              source={view.body}
               className="prose case-study-prose max-w-none"
-              dangerouslySetInnerHTML={{ __html: html }}
             />
           ) : (
             <div className="max-w-3xl space-y-4 text-ink-muted">

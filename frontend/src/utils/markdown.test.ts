@@ -33,6 +33,25 @@ describe('Markdown Utils', () => {
       ]);
     });
 
+    it('takes heading ids from the source text, not decoded HTML', () => {
+      const source = '## Tags &lt;script&gt;\n\n## Use &amp;lt; here';
+      const result = processMarkdown(source, { styled: false });
+
+      for (const { id } of extractHeadings(source)) {
+        expect(result).toContain(`<h2 id="${id}">`);
+      }
+      expect(result).not.toContain('<script');
+    });
+
+    it('anchors headings that carry inline markup by their text', () => {
+      const result = processMarkdown('## Use `<b>` & **more**', {
+        styled: false,
+      });
+
+      expect(result).toContain('<h2 id="use-b-more">');
+      expect(result).toContain('<code>&lt;b&gt;</code>');
+    });
+
     it('should handle empty markdown', () => {
       const result = processMarkdown('');
       expect(result).toBe('');
