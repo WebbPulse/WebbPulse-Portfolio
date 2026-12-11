@@ -4,7 +4,7 @@ version = "0"
 requires-python = ">=3.13"
 license = "LicenseRef-PolyForm-Strict-1.0.0"
 dependencies = [
-  "webbpulse[fastapi,dynamodb,otel,aws-otel]==0.128.1",
+  "webbpulse[fastapi,dynamodb,otel,aws-otel]==0.139.0",
   "fastapi>=0.165.1",
   "boto3>=1.44.19",
   "httpx>=0.29.0",
@@ -15,7 +15,7 @@ dependencies = [
 
 [dependency-groups]
 e2e = [
-  "webbpulse[e2e,fastapi,dynamodb]==0.128.1",
+  "webbpulse[e2e,fastapi,dynamodb]==0.139.0",
   "fastapi>=0.165.1",
   "httpx>=0.29.0",
   "pydantic>=2.14.4",
@@ -23,7 +23,7 @@ e2e = [
   "pytest-xdist>=3.8.0",
 ]
 dev = [
-  "webbpulse[testing]==0.128.1",
+  "webbpulse[testing]==0.139.0",
   "moto[dynamodb]>=5.2.6",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
@@ -48,19 +48,17 @@ webbpulse = { index = "codeartifact" }
 
 
 [tool.ruff]
-line-length = 120
-target-version = "py313"
+extend = ".webbpulse/ruff.toml"
 extend-exclude = ["build", "dist", "htmlcov", ".venv", "venv"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I"]
-ignore = ["E203"]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/conftest.py" = ["E402"]
+logger-objects = ["app.common.core.logging.logger"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic.BaseModel", "webbpulse.config.BaseServiceSettings"]
 
 [tool.bandit]
 

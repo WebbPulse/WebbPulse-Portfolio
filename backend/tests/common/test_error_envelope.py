@@ -35,7 +35,7 @@ def validating_client(client: TestClient):
     """The suite client with one test route that validates a JSON body."""
 
     @client.app.post("/api/v1/_validates_for_the_test")
-    def _validates(body: _Login) -> dict:
+    def _validates(_body: _Login) -> dict:
         """Route whose body model rejects a malformed request."""
         return {"ok": True}
 
@@ -72,7 +72,8 @@ def test_an_unhandled_exception_carries_internal_error():
     @app.get("/api/v1/_raises_for_the_test")
     def _raises():
         """Route that raises, to reach the unhandled exception handler."""
-        raise RuntimeError("deliberate, to reach the unhandled exception handler")
+        message = "deliberate, to reach the unhandled exception handler"
+        raise RuntimeError(message)
 
     with TestClient(app, raise_server_exceptions=False) as test_client:
         response = test_client.get("/api/v1/_raises_for_the_test")

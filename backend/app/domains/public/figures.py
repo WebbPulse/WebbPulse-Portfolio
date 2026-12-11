@@ -17,7 +17,7 @@ from __future__ import annotations
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
-from typing import Any, Callable, Optional
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -26,6 +26,9 @@ from webbpulse.dynamodb import ConditionFailed, now_iso, ttl_in
 
 from app.common.core.logging import logger
 from app.common.db.tables import PUBLIC_CACHE, TTL_ATTRIBUTE, repository
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 CACHE_KEY = "public-figures"
 """The cache table partition key holding the cached figures and the refresh lease."""
@@ -57,7 +60,7 @@ class Figure(BaseModel):
     value: str
     as_of: str
     source: str
-    url: Optional[str] = None
+    url: str | None = None
 
 
 class FiguresResponse(BaseModel):
@@ -107,9 +110,9 @@ def http_status(figure_id: str, label: str, url: str) -> Source:
         """HEAD the URL, retrying as GET when HEAD is not allowed."""
         try:
             response = client.head(url, follow_redirects=True)
-            if response.status_code == 405:
+            if response.status_code == httpx.codes.METHOD_NOT_ALLOWED:
                 response = client.get(url, follow_redirects=True)
-            up = response.status_code < 400
+            up = response.status_code < httpx.codes.BAD_REQUEST
         except httpx.HTTPError:
             up = False
         return Figure(
@@ -140,12 +143,12 @@ def http_client() -> httpx.Client:
     return httpx.Client(timeout=HTTP_TIMEOUT, headers={"User-Agent": USER_AGENT})
 
 
-def _read() -> Optional[dict[str, Any]]:
+def _read() -> dict[str, Any] | None:
     """The cached item, or `None` before the first refresh."""
     return repository(PUBLIC_CACHE).get({"pk": CACHE_KEY})
 
 
-def _cached_figures(item: Optional[dict[str, Any]]) -> dict[str, Figure]:
+def _cached_figures(item: dict[str, Any] | None) -> dict[str, Figure]:
     """The cached figures by id, skipping any entry that no longer validates."""
     figures: dict[str, Figure] = {}
     for entry in (item or {}).get("figures", []):
@@ -157,7 +160,7 @@ def _cached_figures(item: Optional[dict[str, Any]]) -> dict[str, Figure]:
     return figures
 
 
-def _refreshed_at(item: Optional[dict[str, Any]]) -> float:
+def _refreshed_at(item: dict[str, Any] | None) -> float:
     """Epoch seconds of the last refresh, or 0 when there has been none."""
     return float((item or {}).get("refreshed_at", 0))
 
@@ -221,12 +224,12 @@ def refresh(previous: dict[str, Figure]) -> list[Figure]:
     return ordered
 
 
-def current_figures(now: Optional[float] = None) -> list[Figure]:
+def current_figures(now: float | None = None) -> list[Figure]:
     """The figures to serve: cached when fresh, refreshed once when stale, never raising."""
     moment = time.time() if now is None else now
     try:
         item = _read()
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         logger.warning("Figures cache read failed", extra={"error": repr(error)})
         return []
     cached = _cached_figures(item)
@@ -237,11 +240,11 @@ def current_figures(now: Optional[float] = None) -> list[Figure]:
         if not _acquire_lease(moment):
             return fallback
         figures = refresh(cached)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         logger.warning("Figures refresh failed", extra={"error": repr(error)})
         return fallback
     try:
         _write(figures, moment)
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         logger.warning("Figures cache write failed", extra={"error": repr(error)})
     return figures

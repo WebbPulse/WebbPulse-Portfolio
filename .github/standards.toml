@@ -1,23 +1,5 @@
-[[allow]]
-rule = "floor"
-path = ".github/standards.toml"
-contains = "[presets] python"
-ticket = "PORT-68"
-expires = 2027-03-09
-
-[[allow]]
-rule = "floor"
-path = "backend/pyproject.toml"
-contains = "ruff"
-ticket = "PORT-68"
-expires = 2027-03-09
-
-[[allow]]
-rule = "floor"
-path = "backend/pyrightconfig.json"
-contains = "pyright"
-ticket = "PORT-68"
-expires = 2027-03-09
+[presets]
+python = "0.139.0"
 
 [markdown]
 content = ["frontend/src/content/work"]

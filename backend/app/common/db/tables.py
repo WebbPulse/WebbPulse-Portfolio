@@ -8,7 +8,7 @@ from typing import Final
 
 from webbpulse.dynamodb import KeyAttribute, Repository, TableSpec
 
-from ..config import settings
+from app.common.config import settings
 
 PUBLIC_CACHE: Final = "public-cache"
 """The public domain's cache table, keyed by a string `pk` with a `ttl`. It holds

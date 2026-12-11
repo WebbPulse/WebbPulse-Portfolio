@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from webbpulse import composition
 
 from app.common.composition.wiring import DOMAIN_NAMES
 
@@ -38,13 +39,14 @@ def _probe(domain, env=None):
         "PYTHONDONTWRITEBYTECODE": "1",
     }
     environment.update(env or {})
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [sys.executable, "-c", PROBE.format(domain=domain)],
         cwd=BACKEND,
         env=environment,
         capture_output=True,
         text=True,
         timeout=180,
+        check=False,
     )
     assert result.returncode == 0, f"{domain} failed to build with an empty environment:\n{result.stderr}"
     return json.loads(result.stdout.strip().splitlines()[-1])
@@ -87,20 +89,18 @@ def test_an_entrypoint_exposes_the_runtime_wiring(domain):
 @pytest.mark.parametrize("domain", sorted(DOMAIN_NAMES))
 def test_main_runs_logging_tracing_and_the_check_before_serving(domain, monkeypatch):
     """The cold start order: logging, tracing, the secrets check, then the build and serve."""
-    import webbpulse.composition as composition
-
     module = __import__(f"app.domains.{domain}.entrypoint", fromlist=["main"])
     calls = []
 
-    def fake_logging(settings, service=None):
+    def fake_logging(_settings, service=None):
         """Record the logging call."""
         calls.append(("logging", service))
 
-    def fake_tracing(resolved, settings):
+    def fake_tracing(resolved, _settings):
         """Record the tracing call."""
         calls.append(("tracing", resolved.name))
 
-    def fake_check(domains, settings=None):
+    def fake_check(domains, _settings=None):
         """Record the secrets check."""
         calls.append(("check", domains[0].name))
 

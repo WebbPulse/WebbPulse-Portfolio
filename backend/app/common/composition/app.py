@@ -20,7 +20,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from fastapi import FastAPI
 
 
-def build_app(settings: Settings | None = None) -> "FastAPI":
+def build_app(settings: Settings | None = None) -> FastAPI:
     """Every domain's routers on one application, in `wiring.DOMAINS` order."""
     resolved = settings if settings is not None else get_settings()
 

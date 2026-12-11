@@ -1,7 +1,10 @@
 """The public domain's router: the unauthenticated, unprefixed surface.
 
 Mounts the service root and the health check with no prefix and no tags, and the
-live system figures under `/api/v1/public`."""
+live system figures under `/api/v1/public`.
+"""
+
+from typing import TypedDict
 
 from fastapi import APIRouter, Response
 
@@ -13,15 +16,52 @@ from .service import database_status
 router = APIRouter()
 
 
+class RootResponse(TypedDict):
+    """The service root's body.
+
+    Attributes:
+        message: The service name.
+        version: The deployed version.
+    """
+
+    message: str
+    version: str
+
+
+class HealthResponse(TypedDict):
+    """The health check's body.
+
+    Attributes:
+        status: Always "healthy" once the process answers.
+        database: "healthy" or "unhealthy", from the DynamoDB read.
+        version: The deployed version.
+    """
+
+    status: str
+    database: str
+    version: str
+
+
 @router.get("/")
-async def root():
-    """The service name and version, for a quick reachability check."""
+async def root() -> RootResponse:
+    """The service name and version, for a quick reachability check.
+
+    Returns:
+        The service name and version.
+    """
     return {"message": "Portfolio Blog API", "version": VERSION}
 
 
 @router.get("/health")
-async def health_check(response: Response):
-    """Liveness plus a DynamoDB read, answering 503 when the read fails."""
+async def health_check(response: Response) -> HealthResponse:
+    """Liveness plus a DynamoDB read, answering 503 when the read fails.
+
+    Args:
+        response: The outgoing response, whose status turns 503 on a failed read.
+
+    Returns:
+        The process and database status and the deployed version.
+    """
     database = database_status()
     if database != "healthy":
         response.status_code = 503
@@ -38,7 +78,6 @@ EMPTY_FIGURES_MAX_AGE = 60
 @router.get(
     "/api/v1/public/figures",
     tags=["public"],
-    response_model=FiguresResponse,
     response_model_exclude_none=True,
 )
 def get_figures(response: Response) -> FiguresResponse:
