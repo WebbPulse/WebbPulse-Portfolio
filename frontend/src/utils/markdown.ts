@@ -1,4 +1,4 @@
-import { marked } from 'marked';
+import { Marked, marked, type Token, type Tokens } from 'marked';
 import DOMPurify from 'dompurify';
 
 marked.setOptions({
@@ -17,30 +17,54 @@ export interface ProcessMarkdownOptions {
  * @param text - The heading text.
  * @returns The slug used as the anchor id.
  */
-const headingId = (text: string): string =>
+export const headingId = (text: string): string =>
   text.toLowerCase().replace(/[^\w]+/g, '-');
 
+const SAFE_URL = /^(?:https?:|mailto:|[^:/?#]*(?:[/?#]|$))/i;
+
 /**
- * Give each h2 and h3 the id its table of contents entry links to.
+ * A link or image URL that is safe to render: http, https, mailto, a fragment
+ * or a relative path. Anything else, such as `javascript:`, is dropped.
  *
- * @param html - The rendered HTML.
- * @returns The HTML with h2 and h3 ids.
+ * @param href - The URL from the markdown.
+ * @returns The URL, or undefined when its scheme is not allowed.
  */
-const addHeadingIds = (html: string): string =>
-  html.replace(
-    /<h([23])>([\s\S]*?)<\/h\1>/g,
-    (_match, level: string, inner: string) => {
-      const text = inner
-        .replace(/<[^>]+>/g, '')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'")
-        .trim();
-      return `<h${level} id="${headingId(text)}">${inner}</h${level}>`;
-    }
-  );
+export const safeUrl = (href: string): string | undefined =>
+  SAFE_URL.test(href.trim()) ? href : undefined;
+
+/**
+ * The plain text a run of tokens reads as, without markup or raw HTML.
+ *
+ * @param tokens - The tokens to flatten.
+ * @returns The text the tokens carry.
+ */
+export const tokensText = (tokens: readonly Token[]): string =>
+  tokens
+    .map((token) => {
+      if (token.type === 'html' || token.type === 'image') return '';
+      if (token.type === 'br') return ' ';
+      if ('tokens' in token && token.tokens) return tokensText(token.tokens);
+      return 'text' in token && typeof token.text === 'string'
+        ? token.text
+        : '';
+    })
+    .join('');
+
+/**
+ * A renderer that gives each h2 and h3 the id its table of contents entry
+ * links to, taking the id from the heading's tokens rather than its HTML.
+ */
+const anchoredMarked = new Marked({
+  gfm: true,
+  breaks: true,
+  renderer: {
+    heading({ tokens, depth }: Tokens.Heading): string | false {
+      if (depth !== 2 && depth !== 3) return false;
+      const inner = this.parser.parseInline(tokens);
+      return `<h${depth} id="${headingId(tokensText(tokens))}">${inner}</h${depth}>\n`;
+    },
+  },
+});
 
 /**
  * Convert markdown content to sanitized HTML. By default each element carries
@@ -54,7 +78,9 @@ export const processMarkdown = (
   markdown: string,
   { styled = true }: ProcessMarkdownOptions = {}
 ): string => {
-  const html = marked.parse(markdown, { async: false });
+  const html = styled
+    ? marked.parse(markdown, { async: false })
+    : anchoredMarked.parse(markdown, { async: false });
 
   let sanitizedHtml = html;
   if (typeof window !== 'undefined' && DOMPurify.sanitize) {
@@ -104,9 +130,7 @@ export const processMarkdown = (
     });
   }
 
-  return styled
-    ? addCustomStyling(sanitizedHtml)
-    : addHeadingIds(sanitizedHtml);
+  return styled ? addCustomStyling(sanitizedHtml) : sanitizedHtml;
 };
 
 /**

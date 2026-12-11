@@ -61,7 +61,7 @@ jobs:
       # security over the whole tree and no test shard.
       - name: Work out the affected domains
         id: affected
-        uses: WebbPulse/.github/actions/affected-domains@v3
+        uses: WebbPulse/.github/actions/affected-domains@19bd1f4b273b27471a843509865e2930908d40f1 # v3.89.0
         with:
           working-directory: backend
           base-from-event: "true"
