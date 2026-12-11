@@ -62,7 +62,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: WebbPulse/WebbPulse-Artifacts/.github/workflows/python-lambda-zip.yml@a01e134c36e82ea338c6537fceec173edb9b6d71
+    uses: WebbPulse/.github/.github/workflows/python-lambda-zip.yml@v3
     with:
       environment: ${{ needs.zip-gate.outputs.environment }}
       artifact-name: webbpulse-portfolio-api
@@ -82,7 +82,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: WebbPulse/WebbPulse-Artifacts/.github/workflows/lambda-api-deploy.yml@f068666162f4d05953faaf3e5471684f96a4efc8
+    uses: WebbPulse/.github/.github/workflows/lambda-api-deploy.yml@v3
     with:
       environment: ${{ needs.zip-gate.outputs.environment }}
       s3-bucket: ${{ needs.zip.outputs.s3-bucket }}
