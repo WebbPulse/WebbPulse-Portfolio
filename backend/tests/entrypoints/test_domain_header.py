@@ -8,6 +8,9 @@ from starlette.routing import Route
 from starlette.testclient import TestClient
 from webbpulse.http import DOMAIN_HEADER, MONOLITH_DOMAIN, DomainHeaderMiddleware
 
+from app.common.composition.app import build_app
+from app.common.composition.wiring import DOMAIN_NAMES, build_domain_app
+
 
 def _bare_app(domain: str) -> Starlette:
     """A Starlette app with nothing but the middleware under test."""
@@ -18,7 +21,8 @@ def _bare_app(domain: str) -> Starlette:
 
     async def boom(_request):
         """Route raising an unhandled error."""
-        raise RuntimeError("boom")
+        message = "boom"
+        raise RuntimeError(message)
 
     async def down(_request):
         """Route raising a handled 503."""
@@ -92,8 +96,6 @@ def test_a_non_http_scope_passes_straight_through():
 @pytest.mark.parametrize("domain", ["public"])
 def test_each_domain_application_reports_its_own_name(domain):
     """Root B stamps the domain name, which is the whole point of the header."""
-    from app.common.composition.wiring import build_domain_app
-
     app = build_domain_app(domain)
     with TestClient(app) as client:
         response = client.get("/openapi.json")
@@ -102,8 +104,6 @@ def test_each_domain_application_reports_its_own_name(domain):
 
 def test_the_whole_surface_root_reports_monolith():
     """Root A reports a value that is not any one domain's name."""
-    from app.common.composition.app import build_app
-
     with TestClient(build_app()) as client:
         response = client.get("/openapi.json")
     assert response.headers[DOMAIN_HEADER] == MONOLITH_DOMAIN
@@ -111,6 +111,4 @@ def test_the_whole_surface_root_reports_monolith():
 
 def test_the_monolith_value_is_not_a_domain_name():
     """`monolith` must never collide with a domain, or the signal inverts."""
-    from app.common.composition.wiring import DOMAIN_NAMES
-
     assert MONOLITH_DOMAIN not in DOMAIN_NAMES

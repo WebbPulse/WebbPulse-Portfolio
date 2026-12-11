@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from app.common.composition.app import build_app
 from app.common.composition.wiring import DOMAIN_NAMES, DOMAINS, build_domain_app
-
-from ..routes import method_path_pairs
+from tests.routes import method_path_pairs
 
 CONTRACT_PATH = Path(__file__).resolve().parents[1] / "fixtures" / "route_contract.json"
 CONTRACT = json.loads(CONTRACT_PATH.read_text())
@@ -110,8 +110,6 @@ def test_the_union_of_the_documented_operations_is_the_contract_document():
 
 def test_root_a_serves_the_same_surface_as_the_domains_together():
     """Root A and root B, still two views of one list."""
-    from app.common.composition.app import build_app
-
     union = set()
     for name in DOMAIN_NAMES:
         union |= _domain_pairs(name)

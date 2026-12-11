@@ -23,12 +23,11 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from webbpulse.dynamodb import create_tables  # noqa: E402
 
+from app.common.composition.app import build_app  # noqa: E402
 from app.common.config import settings  # noqa: E402
 from app.common.db.tables import ALL_TABLES  # noqa: E402
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
-
     from webbpulse.testing import CheckedKey
 
 
@@ -51,16 +50,13 @@ def _primary_keys_only(primary_keys_only: list[CheckedKey]) -> list[CheckedKey]:
 
 
 @pytest.fixture(autouse=True)
-def aws_tables(dynamodb_resource: Any) -> Iterator[None]:
+def aws_tables(dynamodb_resource: Any) -> None:
     """Run each test against freshly created tables in the package's mocked AWS."""
     create_all_tables(dynamodb_resource)
-    yield
 
 
 @pytest.fixture
 def client():
     """The whole surface in one process, built from the domain routers."""
-    from app.common.composition.app import build_app
-
     with TestClient(build_app()) as test_client:
         yield test_client

@@ -1,6 +1,7 @@
 """The public API contract, pinned."""
 
 from app.common.composition.app import build_app
+from app.common.composition.wiring import DOMAIN_NAMES, build_domain_app
 from tests.routes import method_path_pairs
 
 app = build_app()
@@ -51,8 +52,6 @@ def test_route_count_matches_the_domain_map():
 
 def test_the_split_serves_this_exact_contract():
     """The whole-surface document, reassembled from the deployed domain apps."""
-    from app.common.composition.wiring import DOMAIN_NAMES, build_domain_app
-
     union = set()
     for name in DOMAIN_NAMES:
         document = build_domain_app(name).openapi()

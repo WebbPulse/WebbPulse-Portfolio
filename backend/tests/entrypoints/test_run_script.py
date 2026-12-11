@@ -13,7 +13,9 @@ RUN_SCRIPT = Path(__file__).resolve().parents[2] / "run.sh"
 def test_run_script_is_executable():
     """The adapter execs run.sh directly, so the zip must carry it as 0755."""
     mode = RUN_SCRIPT.stat().st_mode
-    assert mode & stat.S_IXUSR and mode & stat.S_IXGRP and mode & stat.S_IXOTH
+    assert mode & stat.S_IXUSR
+    assert mode & stat.S_IXGRP
+    assert mode & stat.S_IXOTH
     assert os.access(RUN_SCRIPT, os.X_OK)
 
 

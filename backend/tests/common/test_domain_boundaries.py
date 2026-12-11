@@ -131,10 +131,10 @@ def _module_level_imports(path):
     tree = ast.parse(path.read_text(), filename=str(path))
     modules = []
 
-    def visit(node, in_function):
+    def visit(node, *, in_function):
         for child in ast.iter_child_nodes(node):
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                visit(child, True)
+                visit(child, in_function=True)
                 continue
             if not in_function:
                 if isinstance(child, ast.Import):
@@ -147,9 +147,9 @@ def _module_level_imports(path):
                         prefix = child.module or ""
                     modules.append(prefix)
                     modules.extend(f"{prefix}.{alias.name}" for alias in child.names)
-            visit(child, in_function)
+            visit(child, in_function=in_function)
 
-    visit(tree, False)
+    visit(tree, in_function=False)
     return modules
 
 
@@ -159,11 +159,12 @@ def test_common_never_imports_a_domain_at_module_level():
     Only the lazy per-domain loaders may name a domain at all, and only from
     inside a function body, which this asserts by reading module level alone.
     """
-    offenders = []
-    for path in sorted(COMMON_DIR.rglob("*.py")):
-        for module in _module_level_imports(path):
-            if module == "app.domains" or module.startswith("app.domains."):
-                offenders.append((str(path.relative_to(APP.parent)), module))
+    offenders = [
+        (str(path.relative_to(APP.parent)), module)
+        for path in sorted(COMMON_DIR.rglob("*.py"))
+        for module in _module_level_imports(path)
+        if module == "app.domains" or module.startswith("app.domains.")
+    ]
     assert offenders == []
 
 

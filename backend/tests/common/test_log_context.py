@@ -13,7 +13,7 @@ from app.common.core.logging import logger
 
 
 @pytest.fixture
-def json_lines(monkeypatch):
+def json_lines():
     """Capture every record the application logs, as parsed JSON objects."""
     lines: list[dict] = []
 

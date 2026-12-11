@@ -35,7 +35,8 @@ class FakeUpstream:
         self.calls += 1
         host = request.url.host
         if host in self.failing:
-            raise httpx.ConnectError("unreachable", request=request)
+            message = "unreachable"
+            raise httpx.ConnectError(message, request=request)
         if host == "api.github.com":
             repository = request.url.path.removeprefix("/repos/").removesuffix("/releases/latest")
             if repository in self.failing:
@@ -173,12 +174,14 @@ def test_an_unreachable_site_reads_as_down_not_as_a_failure(client, upstream):
     assert _by_id(body)["status-carmodpicker"]["value"] == "down"
 
 
-def test_all_sources_failing_with_an_empty_cache_is_still_a_200(client, monkeypatch, upstream):
+@pytest.mark.usefixtures("upstream")
+def test_all_sources_failing_with_an_empty_cache_is_still_a_200(client, monkeypatch):
     """Every source raising yields an empty list and a short cache lifetime, never a 5xx."""
 
     def broken(_client: httpx.Client) -> figures.Figure:
         """A source that always fails."""
-        raise RuntimeError("upstream broke")
+        message = "upstream broke"
+        raise RuntimeError(message)
 
     monkeypatch.setattr(
         figures, "SOURCES", tuple(figures.Source(id=source.id, fetch=broken) for source in figures.SOURCES)
@@ -191,14 +194,16 @@ def test_all_sources_failing_with_an_empty_cache_is_still_a_200(client, monkeypa
     assert response.headers["cache-control"] == "public, max-age=60"
 
 
-def test_all_sources_failing_after_a_good_refresh_serves_the_last_good_set(client, monkeypatch, upstream):
+@pytest.mark.usefixtures("upstream")
+def test_all_sources_failing_after_a_good_refresh_serves_the_last_good_set(client, monkeypatch):
     """Every source failing on a stale refresh keeps every last good figure."""
     first = client.get("/api/v1/public/figures").json()
     _age_cache(figures.FRESH_SECONDS + 1)
 
     def broken(_client: httpx.Client) -> figures.Figure:
         """A source that always fails."""
-        raise RuntimeError("upstream broke")
+        message = "upstream broke"
+        raise RuntimeError(message)
 
     monkeypatch.setattr(
         figures, "SOURCES", tuple(figures.Source(id=source.id, fetch=broken) for source in figures.SOURCES)
@@ -256,7 +261,8 @@ def test_a_cache_read_failure_is_a_200_with_no_figures(client, monkeypatch, upst
 
     def broken_read():
         """A cache read that fails."""
-        raise RuntimeError("dynamodb unavailable")
+        message = "dynamodb unavailable"
+        raise RuntimeError(message)
 
     monkeypatch.setattr(figures, "_read", broken_read)
 
@@ -267,12 +273,14 @@ def test_a_cache_read_failure_is_a_200_with_no_figures(client, monkeypatch, upst
     assert upstream.calls == 0
 
 
-def test_a_cache_write_failure_still_serves_the_refresh(client, monkeypatch, upstream):
+@pytest.mark.usefixtures("upstream")
+def test_a_cache_write_failure_still_serves_the_refresh(client, monkeypatch):
     """Figures fetched but not stored are still served."""
 
     def broken_write(_figures, _now):
         """A cache write that fails."""
-        raise RuntimeError("dynamodb unavailable")
+        message = "dynamodb unavailable"
+        raise RuntimeError(message)
 
     monkeypatch.setattr(figures, "_write", broken_write)
 
@@ -282,7 +290,8 @@ def test_a_cache_write_failure_still_serves_the_refresh(client, monkeypatch, ups
     assert _ids(response.json()) == ALL_IDS
 
 
-def test_a_slow_source_is_cut_off_by_the_refresh_budget(client, monkeypatch, upstream):
+@pytest.mark.usefixtures("upstream")
+def test_a_slow_source_is_cut_off_by_the_refresh_budget(client, monkeypatch):
     """A source that outlives the budget counts as failed and the rest are served."""
     monkeypatch.setattr(figures, "REFRESH_BUDGET_SECONDS", 0.2)
     slow_id = figures.SOURCES[0].id
@@ -290,7 +299,8 @@ def test_a_slow_source_is_cut_off_by_the_refresh_budget(client, monkeypatch, ups
     def slow(_client: httpx.Client) -> figures.Figure:
         """A source slower than the budget."""
         time.sleep(1)
-        raise RuntimeError("too slow")
+        message = "too slow"
+        raise RuntimeError(message)
 
     monkeypatch.setattr(
         figures,
@@ -308,7 +318,8 @@ def test_a_slow_source_is_cut_off_by_the_refresh_budget(client, monkeypatch, ups
     assert len(body["figures"]) == len(figures.SOURCES) - 1
 
 
-def test_figures_never_carry_more_than_the_public_fields(client, upstream):
+@pytest.mark.usefixtures("upstream")
+def test_figures_never_carry_more_than_the_public_fields(client):
     """Only the documented fields leave the endpoint, never upstream payload extras."""
     body = client.get("/api/v1/public/figures").json()
 

@@ -169,7 +169,9 @@ export class ApiService {
    * @returns The figures response.
    */
   async getPublicFigures(): Promise<ApiResponse<PublicFiguresResponse>> {
-    return this.client.get<PublicFiguresResponse>('/public/figures');
+    return this.client.get('/public/figures', {
+      parse: parsePublicFiguresResponse,
+    });
   }
 }
 
@@ -189,4 +191,64 @@ export interface PublicFigure {
 /** The body of `GET /api/v1/public/figures`. */
 export interface PublicFiguresResponse {
   figures: PublicFigure[];
+}
+
+/**
+ * True when `value` is a non-empty string.
+ *
+ * @param value - The value to test.
+ * @returns True for a non-empty string.
+ */
+function isText(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0;
+}
+
+/**
+ * Narrows one untyped figure row, or returns `null` when a required field is
+ * missing, so a single malformed figure never hides the rest.
+ *
+ * @param item - One element of the `figures` array.
+ * @returns The figure, or `null` when it does not fit.
+ */
+function parsePublicFigure(item: unknown): PublicFigure | null {
+  if (typeof item !== 'object' || item === null) return null;
+  const row: Record<string, unknown> = Object.fromEntries(Object.entries(item));
+  const { id, label, value, as_of: asOf, source, url } = row;
+  if (!isText(id) || !isText(label) || !isText(value)) return null;
+  const figure: PublicFigure = {
+    id,
+    label,
+    value,
+    as_of: isText(asOf) ? asOf : '',
+    source: isText(source) ? source : '',
+  };
+  if (isText(url)) figure.url = url;
+  return figure;
+}
+
+/**
+ * Response parser for `GET /public/figures`, run by the API client at the
+ * boundary.
+ *
+ * @param body - The untyped response body.
+ * @returns The body with every well-formed figure kept.
+ * @throws {TypeError} When the body is not an object with a `figures` array.
+ */
+export function parsePublicFiguresResponse(
+  body: unknown
+): PublicFiguresResponse {
+  if (typeof body !== 'object' || body === null || !('figures' in body)) {
+    throw new TypeError('Expected an object with a figures array.');
+  }
+  const list: unknown = body.figures;
+  if (!Array.isArray(list)) {
+    throw new TypeError('Expected figures to be an array.');
+  }
+  const items: unknown[] = list;
+  const figures: PublicFigure[] = [];
+  for (const item of items) {
+    const figure = parsePublicFigure(item);
+    if (figure !== null) figures.push(figure);
+  }
+  return { figures };
 }
