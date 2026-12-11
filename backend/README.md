@@ -59,15 +59,14 @@ It holds the computed `public-figures` item and its refresh lease.
 
 Dependencies live in `pyproject.toml` and are pinned by the committed `uv.lock`.
 Install uv 0.12.10, then point it at the CodeArtifact index that serves the
-private `webbpulse` package. The token is fetched inside the command that uses
-it; never export it or hold it in a shell variable.
+private `webbpulse` package. The index URL carries the `aws@` username, and uv
+authenticates through the `keyrings.codeartifact` keyring backend: set
+`UV_KEYRING_PROVIDER=subprocess` and point your keyringrc at the
+`WebbPulse-Artifacts/AgentToolkit` profile. Never put a CodeArtifact token on a
+command line.
 
 ```bash
-UV_INDEX_CODEARTIFACT_USERNAME=aws \
-UV_INDEX_CODEARTIFACT_PASSWORD="$(aws codeartifact get-authorization-token \
-  --domain webbpulse --domain-owner 432410731887 --region us-west-2 \
-  --query authorizationToken --output text)" \
-  uv sync
+uv sync
 
 docker compose up -d
 export DYNAMODB_ENDPOINT_URL=http://localhost:8001

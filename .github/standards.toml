@@ -19,8 +19,6 @@ contains = "pyright"
 ticket = "PORT-68"
 expires = 2027-03-09
 
-[[allow]]
-rule = "markdown"
-path = "frontend/src/content/work/*.md"
-ticket = "PORT-69"
-expires = 2027-03-09
+[markdown]
+content = ["frontend/src/content/work"]
+decision = "PLAT-411"
