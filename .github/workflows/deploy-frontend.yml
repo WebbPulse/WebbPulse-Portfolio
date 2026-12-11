@@ -20,10 +20,10 @@ jobs:
     name: Resolve deploy environment
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.ref_name == 'main' || vars.STAGING_DEPLOY_ENABLED == 'true'
     environment: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
     outputs:
       environment: ${{ steps.pick.outputs.environment }}
+      enabled: ${{ steps.pick.outputs.enabled }}
       s3-bucket: ${{ vars.FRONTEND_S3_BUCKET }}
       cloudfront-distribution-id: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
       role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
@@ -39,13 +39,20 @@ jobs:
         env:
           API_BASE_URL: ${{ vars.API_BASE_URL }}
           REF_NAME: ${{ github.ref_name }}
+          STAGING_ENABLED: ${{ vars.STAGING_DEPLOY_ENABLED }}
         run: |
           set -euo pipefail
+          ENABLED=true
           if [ "$REF_NAME" = "main" ]; then
             echo "environment=production" >> "$GITHUB_OUTPUT"
           else
             echo "environment=staging" >> "$GITHUB_OUTPUT"
+            if [ "$STAGING_ENABLED" != "true" ]; then
+              echo "::notice::vars.STAGING_DEPLOY_ENABLED is not 'true', so this non production branch deploys no frontend."
+              ENABLED=false
+            fi
           fi
+          echo "enabled=${ENABLED}" >> "$GITHUB_OUTPUT"
 
           if [ -n "$API_BASE_URL" ]; then
             BUILD_ENV=$(API_BASE_URL="$API_BASE_URL" python3 -c \
@@ -58,6 +65,7 @@ jobs:
   deploy:
     name: Build and publish the SPA
     needs: resolve-env
+    if: needs.resolve-env.outputs.enabled == 'true'
     uses: WebbPulse/.github/.github/workflows/spa-deploy.yml@v3
     permissions:
       id-token: write
