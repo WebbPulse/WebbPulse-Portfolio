@@ -10,7 +10,7 @@ variable "bootstrap_artifact_s3_key" {
 
 module "api_lambda" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/lambda-api"
-  version = "2.57.0"
+  version = "2.64.0"
 
   name = local.prefix
 
@@ -21,10 +21,7 @@ module "api_lambda" {
     s3_key    = var.bootstrap_artifact_s3_key
   }
 
-  memory_size = 1024
-  timeout     = 15
-
-  web_adapter_readiness_check_path = "/"
+  timeout = 15
 
   environment_variables = merge(local.lambda_shared_environment, {
     SERVICE_NAME = "webbpulse-portfolio-public"
