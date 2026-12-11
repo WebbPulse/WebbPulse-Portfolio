@@ -1,5 +1,5 @@
 [presets]
-python = "0.139.0"
+python = "0.142.0"
 
 [markdown]
 content = ["frontend/src/content/work"]
