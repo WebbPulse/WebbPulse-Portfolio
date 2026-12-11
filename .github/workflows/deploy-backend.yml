@@ -112,6 +112,21 @@ jobs:
             exit 1
           fi
 
+      - name: Refuse unless the canary is configured
+        env:
+          LAMBDA_CANARY: ${{ vars.LAMBDA_CANARY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$LAMBDA_CANARY" ] || [ "$LAMBDA_CANARY" = "null" ]; then
+            echo "::error::vars.LAMBDA_CANARY is unset or null on staging, so the deploy would move the whole live alias to a version that fails at startup instead of a canary. Nothing was uploaded."
+            exit 1
+          fi
+          if ! jq -e '.deployment_group_name | type == "string" and length > 0' <<< "$LAMBDA_CANARY" > /dev/null 2>&1; then
+            echo "::error::vars.LAMBDA_CANARY is not JSON with a deployment_group_name, so the canary cannot be trusted to catch the fault. Nothing was uploaded."
+            exit 1
+          fi
+          echo "Canary deployment group: $(jq -r '.deployment_group_name' <<< "$LAMBDA_CANARY")"
+
       - name: Check out the rewrite script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
