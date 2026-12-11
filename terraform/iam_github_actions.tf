@@ -1,26 +1,6 @@
-locals {
-  github_actions_e2e_statements = [
-    {
-      sid = "E2EReadGatewayRoutes"
-      actions = [
-        "apigateway:GET",
-      ]
-      resources = [
-        module.api.api_arn,
-        "${module.api.api_arn}/*",
-      ]
-    },
-    {
-      sid       = "E2EReadAccessLog"
-      actions   = ["logs:FilterLogEvents"]
-      resources = [module.api.access_log_group_arn, "${module.api.access_log_group_arn}:*"]
-    },
-  ]
-}
-
 module "github_actions_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
-  version = "2.64.0"
+  version = "2.75.0"
 
   role_name = "${local.prefix}-github-actions-deploy"
 
@@ -33,7 +13,7 @@ module "github_actions_role" {
       actions   = ["lambda:InvokeFunction"]
       resources = [module.api_lambda.alias_arn]
     },
-  ], flatten(module.staging_access_gate[*].ci_reader_policy_statements), local.github_actions_e2e_statements)
+  ], flatten(module.staging_access_gate[*].ci_reader_policy_statements), module.api.e2e_reader_policy_statements)
 
   codeartifact_read = {}
 
@@ -47,7 +27,7 @@ module "github_actions_role" {
 
 module "github_actions_ci_role" {
   source  = "terraform.webbpulse.com/WebbPulse/platform-modules/aws//modules/github-actions-role"
-  version = "2.64.0"
+  version = "2.75.0"
 
   role_name        = "${local.prefix}-github-actions-ci"
   role_description = "Read-only CodeArtifact access for pull request CI in WebbPulse/WebbPulse-Portfolio. Deploy permissions live on the separate github-actions-deploy role."
