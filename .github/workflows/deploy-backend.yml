@@ -2,6 +2,11 @@ name: Deploy Backend
 
 on:
   workflow_dispatch:
+    inputs:
+      canary_fault_injection:
+        description: "Staging only: deploy a copy of the zip whose run.sh exits 1, so the CodeDeploy canary alarms and rolls the live alias back. Refused on any other environment."
+        type: boolean
+        default: false
   push:
     branches: [main, staging]
     paths:
@@ -32,6 +37,7 @@ jobs:
     outputs:
       environment: ${{ steps.values.outputs.environment }}
       enabled: ${{ steps.values.outputs.enabled }}
+      fault-injection: ${{ steps.values.outputs.fault-injection }}
     steps:
       - name: Resolve the environment values
         id: values
@@ -40,8 +46,13 @@ jobs:
           IS_PRODUCTION: ${{ github.ref_name == 'main' }}
           STAGING_ENABLED: ${{ vars.STAGING_DEPLOY_ENABLED }}
           ARTIFACT_BUCKET: ${{ vars.LAMBDA_ARTIFACT_BUCKET }}
+          FAULT_INJECTION: ${{ inputs.canary_fault_injection == true }}
         run: |
           set -euo pipefail
+          if [ "$FAULT_INJECTION" = "true" ] && [ "$ENVIRONMENT" != "staging" ]; then
+            echo "::error::canary_fault_injection deploys a version that fails at startup, so it runs on staging only, never on ${ENVIRONMENT}."
+            exit 1
+          fi
           ENABLED=true
           if [ "$IS_PRODUCTION" != "true" ] && [ "$STAGING_ENABLED" != "true" ]; then
             echo "vars.STAGING_DEPLOY_ENABLED is not 'true', so this non production branch builds no zip."
@@ -54,6 +65,7 @@ jobs:
           {
             echo "environment=${ENVIRONMENT}"
             echo "enabled=${ENABLED}"
+            echo "fault-injection=${FAULT_INJECTION}"
           } >> "$GITHUB_OUTPUT"
 
   zip:
@@ -75,10 +87,90 @@ jobs:
       seed-bootstrap-key: lambda/webbpulse-portfolio-api/bootstrap.zip
       aws-region: us-west-2
 
+  fault-injection:
+    name: Inject a startup fault into the staging zip
+    needs: [zip-gate, zip]
+    if: needs.zip-gate.outputs.fault-injection == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      s3-key: ${{ steps.rewrite.outputs.s3-key }}
+      s3-object-version: ${{ steps.rewrite.outputs.s3-object-version }}
+      source-code-hash: ${{ steps.rewrite.outputs.source-code-hash }}
+    steps:
+      - name: Refuse any environment but staging
+        env:
+          ENVIRONMENT: ${{ needs.zip-gate.outputs.environment }}
+        run: |
+          set -euo pipefail
+          if [ "$ENVIRONMENT" != "staging" ]; then
+            echo "::error::canary_fault_injection runs on staging only, never on ${ENVIRONMENT}."
+            exit 1
+          fi
+
+      - name: Check out the rewrite script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: backend/scripts/canary_fault_zip.py
+          sparse-checkout-cone-mode: false
+
+      - name: Assume the staging deploy role
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-west-2
+
+      - name: Upload a copy of the zip whose run.sh exits 1
+        id: rewrite
+        env:
+          BUCKET: ${{ needs.zip.outputs.s3-bucket }}
+          KEY: ${{ needs.zip.outputs.s3-key }}
+          OBJECT_VERSION: ${{ needs.zip.outputs.s3-object-version }}
+        run: |
+          set -euo pipefail
+          if [ -z "$BUCKET" ] || [ -z "$KEY" ]; then
+            echo "::error::The zip job uploaded nothing, so there is no zip to inject the fault into."
+            exit 1
+          fi
+          VERSION_ARGS=()
+          if [ -n "$OBJECT_VERSION" ]; then
+            VERSION_ARGS=(--version-id "$OBJECT_VERSION")
+          fi
+          aws s3api get-object --bucket "$BUCKET" --key "$KEY" "${VERSION_ARGS[@]}" "$RUNNER_TEMP/source.zip" > /dev/null
+          HASH=$(python3 -I backend/scripts/canary_fault_zip.py "$RUNNER_TEMP/source.zip" "$RUNNER_TEMP/fault.zip")
+          FAULT_KEY="${KEY%.zip}-canary-fault-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.zip"
+          FAULT_VERSION=$(aws s3api put-object \
+            --bucket "$BUCKET" \
+            --key "$FAULT_KEY" \
+            --body "$RUNNER_TEMP/fault.zip" \
+            --content-type application/zip \
+            --checksum-algorithm SHA256 \
+            --query VersionId \
+            --output text)
+          if [ "$FAULT_VERSION" = "None" ]; then
+            FAULT_VERSION=""
+          fi
+          echo "::warning::Deploying s3://${BUCKET}/${FAULT_KEY}, a copy of ${KEY} whose run.sh exits 1. The canary should alarm and roll the live alias back, and this run should end red."
+          {
+            echo "s3-key=${FAULT_KEY}"
+            echo "s3-object-version=${FAULT_VERSION}"
+            echo "source-code-hash=${HASH}"
+          } >> "$GITHUB_OUTPUT"
+
   deploy:
     name: Publish the zip to the API function
-    needs: [zip-gate, zip]
-    if: needs.zip-gate.outputs.enabled == 'true'
+    needs: [zip-gate, zip, fault-injection]
+    if: >-
+      !cancelled()
+      && needs.zip-gate.outputs.enabled == 'true'
+      && needs.zip.result == 'success'
+      && (needs.zip-gate.outputs.fault-injection == 'true' && needs.fault-injection.result == 'success'
+      || needs.zip-gate.outputs.fault-injection != 'true' && needs.fault-injection.result == 'skipped')
     permissions:
       contents: read
       id-token: write
@@ -86,9 +178,9 @@ jobs:
     with:
       environment: ${{ needs.zip-gate.outputs.environment }}
       s3-bucket: ${{ needs.zip.outputs.s3-bucket }}
-      s3-key: ${{ needs.zip.outputs.s3-key }}
-      s3-object-version: ${{ needs.zip.outputs.s3-object-version }}
-      source-code-hash: ${{ needs.zip.outputs.source-code-hash }}
+      s3-key: ${{ needs.zip-gate.outputs.fault-injection == 'true' && needs.fault-injection.outputs.s3-key || needs.zip-gate.outputs.fault-injection != 'true' && needs.zip.outputs.s3-key || '' }}
+      s3-object-version: ${{ needs.zip-gate.outputs.fault-injection == 'true' && needs.fault-injection.outputs.s3-object-version || needs.zip-gate.outputs.fault-injection != 'true' && needs.zip.outputs.s3-object-version || '' }}
+      source-code-hash: ${{ needs.zip-gate.outputs.fault-injection == 'true' && needs.fault-injection.outputs.source-code-hash || needs.zip-gate.outputs.fault-injection != 'true' && needs.zip.outputs.source-code-hash || '' }}
       deploy-targets-variable: LAMBDA_DEPLOY_TARGETS
       canary-variable: LAMBDA_CANARY
       canary-wait-minutes: 15
