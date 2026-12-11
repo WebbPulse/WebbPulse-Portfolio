@@ -3,6 +3,8 @@
 import logging
 
 import pytest
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
 from webbpulse.otel import SAMPLE_RATIO_ENV, instrument_fastapi, resolve_sample_ratio
 
 from app.common.composition.wiring import DOMAIN_NAMES, build_domain_app
@@ -11,6 +13,18 @@ FLUSH_WRAPPED_ATTR = "_webbpulse_flush_wrapped"
 OTEL_INSTRUMENTED_ATTR = "_is_instrumented_by_opentelemetry"
 SHUTDOWN_WRAPPED_ATTR = "_webbpulse_shutdown_flush_wrapped"
 ALREADY_INSTRUMENTED = "Attempting to instrument FastAPI app while already instrumented"
+
+
+@pytest.fixture(autouse=True)
+def sdk_tracer_provider(monkeypatch: pytest.MonkeyPatch) -> TracerProvider:
+    """Answer an SDK tracer provider, as `configure_tracing` installs on a traced Lambda.
+
+    `instrument_fastapi` installs nothing until a real provider is in place, and the global
+    provider can only be set once per process, so this test module patches the lookup instead.
+    """
+    provider = TracerProvider()
+    monkeypatch.setattr(trace, "get_tracer_provider", lambda: provider)
+    return provider
 
 
 @pytest.mark.parametrize("domain", sorted(DOMAIN_NAMES))
