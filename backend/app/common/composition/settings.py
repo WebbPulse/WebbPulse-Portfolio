@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from functools import lru_cache
-from typing import Any, ClassVar, Optional
+from typing import ClassVar
 
 from pydantic import field_validator
 from webbpulse.config import BaseServiceSettings, Environment
@@ -45,7 +45,7 @@ class Settings(BaseServiceSettings):
 
     ENVIRONMENT: str = "development"
     DYNAMODB_TABLE_PREFIX: str = "webbpulse-development"
-    DYNAMODB_ENDPOINT_URL: Optional[str] = None
+    DYNAMODB_ENDPOINT_URL: str | None = None
 
     APP_NAME: str = "Portfolio Blog API"
     DEBUG: bool = False
@@ -54,8 +54,15 @@ class Settings(BaseServiceSettings):
 
     @field_validator("LOG_LEVEL", mode="before")
     @classmethod
-    def _normalise_app_log_level(cls, value: Any) -> Any:
-        """Accept `info` as well as `INFO`, like the base class's `log_level`."""
+    def _normalise_app_log_level(cls, value: object) -> object:
+        """Accept `info` as well as `INFO`, like the base class's `log_level`.
+
+        Args:
+            value: The raw `LOG_LEVEL` input.
+
+        Returns:
+            The upper cased level when it is a string, otherwise the input unchanged.
+        """
         return value.strip().upper() if isinstance(value, str) else value
 
 

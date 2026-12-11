@@ -38,7 +38,8 @@ def test_the_readiness_check_answers_without_dynamodb(monkeypatch: pytest.Monkey
 
     def unreachable_database() -> str:
         """Fail the test if the readiness path reaches the database."""
-        raise AssertionError("the readiness check read DynamoDB")
+        message = "the readiness check read DynamoDB"
+        raise AssertionError(message)
 
     monkeypatch.setattr(router, "database_status", unreachable_database)
     with TestClient(build_domain_app("public")) as client:

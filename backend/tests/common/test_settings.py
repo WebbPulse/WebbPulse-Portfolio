@@ -81,7 +81,7 @@ def test_environment_aliases_map_to_the_base_literal(monkeypatch, raw, expected)
     """Each environment alias maps to its base literal, leaving the raw value intact."""
     monkeypatch.setenv("ENVIRONMENT", raw)
     settings = Settings(_env_file=None)
-    assert settings.ENVIRONMENT == raw
+    assert raw == settings.ENVIRONMENT
     assert settings.environment == expected
 
 
@@ -126,7 +126,7 @@ def test_environment_defaults_to_development_when_unset(monkeypatch):
     ],
 )
 def test_production_and_deployed_follow_the_mapped_environment(
-    monkeypatch: pytest.MonkeyPatch, raw: str, is_production: bool, is_deployed: bool
+    monkeypatch: pytest.MonkeyPatch, *, raw: str, is_production: bool, is_deployed: bool
 ) -> None:
     """`is_production` is production only; `is_deployed` is staging and production alike.
 

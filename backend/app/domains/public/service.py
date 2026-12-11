@@ -15,7 +15,7 @@ def database_status() -> str:
     """Report "healthy" when the cache table read succeeds, "unhealthy" otherwise."""
     try:
         repository(PUBLIC_CACHE).get({"pk": HEALTH_KEY})
-        return "healthy"
     except Exception as error:
         logger.exception("Database health check failed", extra={"error": str(error)})
         return "unhealthy"
+    return "healthy"

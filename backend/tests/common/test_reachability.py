@@ -57,6 +57,25 @@ def _module_files(module):
     return found
 
 
+def _resolve(node, package):
+    """Every `app` file this import node reaches, relative imports counted from `package`."""
+    found = []
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            found.extend(_module_files(alias.name))
+        return found
+    if node.level:
+        base = package[: len(package) - node.level + 1]
+        prefix = ".".join(base + ((node.module,) if node.module else ()))
+    else:
+        prefix = node.module or ""
+    if prefix.startswith("app"):
+        found.extend(_module_files(prefix))
+        for alias in node.names:
+            found.extend(_module_files(f"{prefix}.{alias.name}"))
+    return found
+
+
 def _edges(path):
     """This file's module level and function body `app` imports, kept apart.
 
@@ -69,37 +88,19 @@ def _edges(path):
     that is `pkg` itself, which dropping the final part gives in both cases."""
     eager, lazy = set(), set()
 
-    def resolve(node):
-        """Every `app` file this import node reaches."""
-        found = []
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                found.extend(_module_files(alias.name))
-        else:
-            if node.level:
-                base = package[: len(package) - node.level + 1]
-                prefix = ".".join(base + ((node.module,) if node.module else ()))
-            else:
-                prefix = node.module or ""
-            if prefix.startswith("app"):
-                found.extend(_module_files(prefix))
-                for alias in node.names:
-                    found.extend(_module_files(f"{prefix}.{alias.name}"))
-        return found
-
-    def visit(node, in_function):
+    def visit(node, *, in_function):
         for child in ast.iter_child_nodes(node):
             if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                visit(child, True)
+                visit(child, in_function=True)
                 continue
             if isinstance(child, ast.If) and isinstance(child.test, ast.Name) and child.test.id == "TYPE_CHECKING":
                 continue
             if isinstance(child, (ast.Import, ast.ImportFrom)):
                 target = lazy if in_function else eager
-                target.update(resolve(child))
-            visit(child, in_function)
+                target.update(_resolve(child, package))
+            visit(child, in_function=in_function)
 
-    visit(ast.parse(path.read_text(), filename=str(path)), False)
+    visit(ast.parse(path.read_text(), filename=str(path)), in_function=False)
     return eager, lazy
 
 

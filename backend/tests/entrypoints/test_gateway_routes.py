@@ -4,8 +4,7 @@ import re
 from pathlib import Path
 
 from app.common.composition.wiring import build_domain_app
-
-from ..routes import DOCUMENTATION_PATHS, served_routes
+from tests.routes import DOCUMENTATION_PATHS, served_routes
 
 REPO = Path(__file__).resolve().parents[3]
 APIGATEWAY_TF = REPO / "terraform" / "apigateway.tf"

@@ -8,14 +8,17 @@ names no secret, so the shared startup check has nothing to require.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Sequence
+from typing import TYPE_CHECKING, TypedDict, Unpack
 
 from webbpulse import composition
+from webbpulse.http import DomainHeaderMiddleware, TrailingSlashMiddleware
 
-from ..version import VERSION
-from .settings import Settings, get_settings
+from app.common.composition.settings import Settings, get_settings
+from app.common.version import VERSION
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
+    from collections.abc import Sequence
+
     from fastapi import APIRouter, FastAPI
 
 ERROR_ENVELOPE = "detailed"
@@ -29,9 +32,9 @@ SERVICE_NAME_TEMPLATE = "webbpulse-portfolio-{domain}"
 becomes the OpenTelemetry `service.name` and the `service` log field."""
 
 
-def _public_routers() -> "list[APIRouter]":
+def _public_routers() -> list[APIRouter]:
     """Import and return the public domain's routers."""
-    from app.domains.public.router import router
+    from app.domains.public.router import router  # noqa: PLC0415
 
     return [router]
 
@@ -51,13 +54,34 @@ DOMAINS = composition.DomainRegistry(
 DOMAIN_NAMES = DOMAINS.names
 
 
-def add_routing_middleware(domain_header: str):
-    """A hook adding trailing slash handling and the `X-WebbPulse-Domain` header."""
+class AppOptions(TypedDict, total=False):
+    """The `create_app` options a composition root may pass through `build`.
 
-    def hook(app: "FastAPI", domains: Sequence[composition.Domain]) -> None:
+    Attributes:
+        title: The OpenAPI title.
+        description: The OpenAPI description.
+        service_name: The service name for logs and traces.
+        include_health: Whether the shared `/health` route is mounted.
+    """
+
+    title: str
+    description: str
+    service_name: str
+    include_health: bool
+
+
+def add_routing_middleware(domain_header: str) -> composition.AppConfigurer:
+    """A hook adding trailing slash handling and the `X-WebbPulse-Domain` header.
+
+    Args:
+        domain_header: The value the `X-WebbPulse-Domain` header carries.
+
+    Returns:
+        The hook `build_domain_app` runs once every router is in.
+    """
+
+    def hook(app: FastAPI, domains: Sequence[composition.Domain]) -> None:  # noqa: ARG001
         """Outermost middleware, added last, so every response carries the header."""
-        from webbpulse.http import DomainHeaderMiddleware, TrailingSlashMiddleware
-
         app.add_middleware(TrailingSlashMiddleware, router=app.router)
         app.add_middleware(DomainHeaderMiddleware, domain=domain_header)
 
@@ -65,17 +89,27 @@ def add_routing_middleware(domain_header: str):
 
 
 def build(
-    domains: "composition.Domain | str | Sequence[composition.Domain | str]",
+    domains: composition.Domain | str | Sequence[composition.Domain | str],
     *,
     domain_header: str,
     settings: Settings | None = None,
-    before_routing: Sequence[Any] = (),
-    **create_app_kwargs: Any,
-) -> "FastAPI":
+    before_routing: Sequence[composition.AppConfigurer] = (),
+    **create_app_kwargs: Unpack[AppOptions],
+) -> FastAPI:
     """Both roots' builder: the shared `build_domain_app` with Portfolio's middleware.
 
     Middleware is added once every router is in: `before_routing` first, then trailing
     slash and the domain header outermost.
+
+    Args:
+        domains: The domain, domain name or several of either to mount.
+        domain_header: The value the `X-WebbPulse-Domain` header carries.
+        settings: The settings to build with; the process-wide ones when omitted.
+        before_routing: Hooks run after the routers and before the routing middleware.
+        **create_app_kwargs: The `create_app` options this root sets.
+
+    Returns:
+        The composed application.
     """
     resolved = settings if settings is not None else get_settings()
     return composition.build_domain_app(
@@ -94,11 +128,18 @@ def build(
     )
 
 
-def build_domain_app(domain: composition.Domain | str, *, settings: Settings | None = None) -> "FastAPI":
+def build_domain_app(domain: composition.Domain | str, *, settings: Settings | None = None) -> FastAPI:
     """Build one domain's application: root B's whole job.
 
     Both roots go through `build`, so the middleware stack is identical locally, in
     the suite and in each deployed function.
+
+    Args:
+        domain: The domain or its registered name.
+        settings: The settings to build with; the process-wide ones when omitted.
+
+    Returns:
+        The domain's application.
     """
     resolved_domain = DOMAINS[domain] if isinstance(domain, str) else domain
     return build(

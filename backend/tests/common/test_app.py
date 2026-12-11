@@ -43,7 +43,7 @@ def test_health_reports_unhealthy_database(client: TestClient, dynamodb_resource
 @pytest.mark.parametrize("path", ["/api/v1/public/figures", "/api/v1/public/figures/"])
 def test_trailing_slash_variants_do_not_redirect(client: TestClient, path, monkeypatch):
     """Both slash forms of a route are served directly rather than redirected."""
-    monkeypatch.setattr("app.domains.public.router.current_figures", lambda: [])
+    monkeypatch.setattr("app.domains.public.router.current_figures", list)
     response = client.get(path, follow_redirects=False)
     assert response.status_code == 200, path
 
