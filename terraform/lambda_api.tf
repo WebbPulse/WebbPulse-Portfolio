@@ -41,6 +41,9 @@ module "api_lambda" {
   tracing_mode = "Active"
 
   lambda_permission_statement_id = "AllowAPIGatewayInvokeLive-api"
+
+  canary_enabled     = var.environment == "staging"
+  canary_alarm_names = module.alarms.api_alarm_names
 }
 
 resource "aws_iam_role_policy" "github_actions_api_lambda_deploy" {
