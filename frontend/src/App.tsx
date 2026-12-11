@@ -3,7 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { UnderConstruction } from './pages/UnderConstruction';
-import { ErrorBoundary } from './components/common';
+import { RouteErrorBoundary } from '@webbpulse/app-shell/react-router';
+import { renderErrorFallback, reportRenderError } from './components/common';
 import {
   BlogListPage,
   BlogPostPage,
@@ -22,7 +23,10 @@ const UNDER_CONSTRUCTION = false;
  */
 export function AppRoutes() {
   return (
-    <ErrorBoundary>
+    <RouteErrorBoundary
+      fallback={renderErrorFallback}
+      onError={reportRenderError}
+    >
       <Suspense fallback={null}>
         <Routes>
           {UNDER_CONSTRUCTION ? (
@@ -43,7 +47,7 @@ export function AppRoutes() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-    </ErrorBoundary>
+    </RouteErrorBoundary>
   );
 }
 
