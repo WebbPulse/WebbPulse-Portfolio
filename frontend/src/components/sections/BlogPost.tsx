@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useCopy, type CopyStatus } from '@webbpulse/ui';
 import { PublicShell } from '../layout';
 import { getPostBySlug, getSiteContent } from '../../content';
 import { findPostContent } from '../../content/blogBodies';
@@ -47,13 +48,23 @@ const Placeholder: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   </PublicShell>
 );
 
+/** The copy link button's label for each copy status. */
+const COPY_LABELS: Readonly<Record<CopyStatus, string>> = {
+  idle: 'Copy link',
+  copied: 'Copied',
+  failed: 'Copy failed',
+};
+
 /**
- * Share and copy link controls for the current page.
+ * Share and copy link controls for the current page. The copy button says
+ * `Copied` or `Copy failed` for a moment, then returns to `Copy link`.
  *
+ * @param props - The controls' props.
+ * @param props.title - The post title handed to the share sheet.
  * @returns The share and copy buttons.
  */
-const ShareControls: React.FC<{ title: string }> = ({ title }) => {
-  const [copied, setCopied] = useState(false);
+export const ShareControls: React.FC<{ title: string }> = ({ title }) => {
+  const { status, copy } = useCopy();
   const canShare = useClientValue(browserCanShare, false);
 
   return (
@@ -74,14 +85,11 @@ const ShareControls: React.FC<{ title: string }> = ({ title }) => {
       <button
         type="button"
         onClick={() => {
-          void navigator.clipboard
-            ?.writeText(window.location.href)
-            .then(() => setCopied(true))
-            .catch(() => {});
+          void copy(window.location.href);
         }}
         className="flex-1 border border-line-strong px-3 py-2 text-sm text-ink transition-colors hover:border-ink"
       >
-        <span aria-live="polite">{copied ? 'Copied' : 'Copy link'}</span>
+        <span aria-live="polite">{COPY_LABELS[status]}</span>
       </button>
     </div>
   );
