@@ -1,7 +1,9 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Link, Route, Routes } from 'react-router-dom';
-import ErrorBoundary from './ErrorBoundary';
+import type React from 'react';
+import { RouteErrorBoundary } from '@webbpulse/app-shell/react-router';
+import { renderErrorFallback, reportRenderError } from './routeErrors';
 
 const SECRET = 'internal detail that must not leak';
 
@@ -14,6 +16,27 @@ function Boom(): React.ReactNode {
 function StaleChunk(): React.ReactNode {
   throw new TypeError(
     'Failed to fetch dynamically imported module: /assets/BlogList-old.js'
+  );
+}
+
+/**
+ * The shared route error boundary configured the way the app mounts it.
+ *
+ * @param props - The children to guard.
+ * @returns The configured boundary.
+ */
+function ErrorBoundary({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.ReactNode {
+  return (
+    <RouteErrorBoundary
+      fallback={renderErrorFallback}
+      onError={reportRenderError}
+    >
+      {children}
+    </RouteErrorBoundary>
   );
 }
 
@@ -31,7 +54,7 @@ function renderBoundary(children: React.ReactNode) {
   );
 }
 
-describe('ErrorBoundary', () => {
+describe('ErrorFallback in the route error boundary', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     window.sessionStorage.clear();
