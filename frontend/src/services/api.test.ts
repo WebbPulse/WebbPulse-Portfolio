@@ -1,5 +1,6 @@
+import { isResponseValidationError } from '@webbpulse/api-client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiService } from './api';
+import { ApiService, parsePublicFiguresResponse } from './api';
 
 const BASE = 'https://api.example.test/api/v1';
 
@@ -52,6 +53,37 @@ describe('ApiService', () => {
     expect(callArgs().url).toBe(`${BASE}/public/figures`);
     expect(response.error).toBeUndefined();
     expect(response.data).toEqual({ figures });
+  });
+
+  it('drops a malformed figure and keeps the well-formed ones', async () => {
+    const good = {
+      id: 'release',
+      label: 'Latest release',
+      value: 'v1.0.0',
+      as_of: '2026-10-10T00:00:00Z',
+      source: 'github',
+      url: 'https://example.test/release',
+    };
+    fetchMock.mockResolvedValue(
+      jsonResponse({ figures: [good, { id: 'broken', label: 7 }, 'junk'] })
+    );
+    const service = new ApiService(BASE);
+
+    const response = await service.getPublicFigures();
+
+    expect(response.error).toBeUndefined();
+    expect(response.data).toEqual({ figures: [good] });
+  });
+
+  it('returns the envelope error when the body fails the response parser', async () => {
+    fetchMock.mockResolvedValue(jsonResponse({ figures: 'not-a-list' }));
+    const service = new ApiService(BASE);
+
+    const response = await service.getPublicFigures();
+
+    expect(response.data).toBeNull();
+    expect(response.error).toBeTruthy();
+    expect(isResponseValidationError(response.cause)).toBe(true);
   });
 
   it('sends no bearer header, since every remaining route is anonymous', async () => {
@@ -108,4 +140,25 @@ describe('ApiService', () => {
     expect(response.error).toBeTruthy();
     expect(response.status).toBeUndefined();
   });
+});
+
+describe('parsePublicFiguresResponse', () => {
+  it('defaults a missing as_of and source to empty strings', () => {
+    expect(
+      parsePublicFiguresResponse({
+        figures: [{ id: 'status', label: 'Status', value: 'up' }],
+      })
+    ).toEqual({
+      figures: [
+        { id: 'status', label: 'Status', value: 'up', as_of: '', source: '' },
+      ],
+    });
+  });
+
+  it.each([null, 'figures', {}, { figures: {} }])(
+    'throws for a body that is not a figures object: %j',
+    (body) => {
+      expect(() => parsePublicFiguresResponse(body)).toThrow(TypeError);
+    }
+  );
 });
