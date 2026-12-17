@@ -61,7 +61,7 @@ jobs:
       # security over the whole tree and no test shard.
       - name: Work out the affected domains
         id: affected
-        uses: WebbPulse/.github/actions/affected-domains@19bd1f4b273b27471a843509865e2930908d40f1 # v3.89.0
+        uses: WebbPulse/.github/actions/affected-domains@v3
         with:
           working-directory: backend
           base-from-event: "true"
@@ -205,7 +205,7 @@ jobs:
     if: always()
     steps:
       - name: Fail unless every upstream job passed, and every job whose area changed ran
-        uses: WebbPulse/.github/actions/all-needs-passed@9adb6b7b0ee314da8f59ab96b0d887bbf3587292 # v3.73.0
+        uses: WebbPulse/.github/actions/all-needs-passed@v3
         with:
           needs-json: ${{ toJSON(needs) }}
           required-when-changed: |
