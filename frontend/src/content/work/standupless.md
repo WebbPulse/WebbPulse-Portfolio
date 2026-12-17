@@ -1,7 +1,7 @@
 ---
 title: Standupless
 slug: standupless
-summary: A multi-tenant issue tracker in the shape of Linear, with GitHub pull requests that move issues on their own, a 151-tool MCP server, a CLI, Slack and Discord apps, and a desktop client, which I build and use to track all of my own work.
+summary: A multi-tenant issue tracker in the shape of Linear, with GitHub pull requests that move issues on their own, an MCP server with nearly 300 tools, a CLI, Slack and Discord apps, and a desktop client, which I build and use to track all of my own work.
 role: Sole software engineer (product, backend, frontend, integrations and infrastructure)
 stack: Python, FastAPI, React, TypeScript, DynamoDB, AWS Lambda, SQS, CloudFront, Terraform, GitHub App, MCP, Electron, Stripe
 period: September 2026 to October 2026
@@ -25,7 +25,7 @@ Linear is the reference for the UX and the vocabulary. Teams that already know L
 - **Frontend.** React 19, React Router 7, Vite and Tailwind 4, with a TipTap editor for markdown. It is a prerendered single-page app on S3 and CloudFront.
 - **Identity.** Served by my shared `webbpulse.identity` package: RS256 JWTs, Google and GitHub sign-in, and passkeys, including as a second factor. Production verifies tokens with API Gateway's native JWT authorizer.
 - **GitHub App.** Webhooks are checked against their HMAC signature before the body is parsed, deduplicated on the delivery id, acknowledged with a 202 and queued. Nothing calls GitHub inside the webhook request. Issue keys are matched against each team's own prefix in branch names, PR titles, PR bodies and commits. `Fixes`, `Closes` and `Resolves` only count in the title or body, so a rebase cannot close an issue twice. Results go back as a PR comment and a check run. Two-way issue sync and release tracking build on the same pipeline.
-- **MCP server.** A remote HTTP MCP server inside the integrations function. It has 151 tools, so anything you can do in the app, an AI assistant can do through MCP. The identity domain doubles as its OAuth authorization server: authorization code with PKCE S256 only, dynamic client registration, consent per client and per workspace, revocation from a Connected apps page, and every token bound to one workspace.
+- **MCP server.** A remote HTTP MCP server inside the integrations function. It has nearly 300 tools, so anything you can do in the app, an AI assistant can do through MCP. The identity domain doubles as its OAuth authorization server: authorization code with PKCE S256 only, dynamic client registration, consent per client and per workspace, revocation from a Connected apps page, and every token bound to one workspace.
 - **Other clients.** A CLI on PyPI (`standupless-cli`) that keeps its API key in the OS keyring. Slack and Discord apps with slash commands, link unfurls and signature verification. An Electron desktop app that auto-updates from GitHub releases.
 - **Billing.** Stripe per-seat Checkout and the customer portal. The webhook is the only writer of a workspace's plan.
 - **Delivery.** One Terraform root built almost entirely from my shared module registry (17 distinct modules), applied by my own Terraform control plane. Staging applies automatically and production waits for a manual confirm. Every merge deploys only the affected domains, and an e2e suite runs in full on staging and as a read-only smoke test on production. That includes real GitHub sync against a dedicated public test repository.
