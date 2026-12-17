@@ -24,7 +24,7 @@ e2e = [
 ]
 dev = [
   "webbpulse[testing]==0.184.0",
-  "moto[dynamodb]>=5.2.6",
+  "moto[dynamodb]>=5.2.7",
   "pytest>=9.2.0",
   "pytest-cov>=7.1.0",
   "pytest-xdist>=3.8.0",
