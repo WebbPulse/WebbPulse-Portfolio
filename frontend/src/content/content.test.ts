@@ -20,6 +20,23 @@ describe('committed content', () => {
     expect(getCertifications().length).toBeGreaterThan(0);
   });
 
+  it('lists roles whose dates never overlap', () => {
+    const roles = [...getExperience()].sort((a, b) =>
+      a.start_date.localeCompare(b.start_date)
+    );
+    roles.slice(1).forEach((role, index) => {
+      const previous = roles[index]!;
+      expect(previous.end_date).toBeDefined();
+      expect(previous.end_date! <= role.start_date).toBe(true);
+    });
+  });
+
+  it('dates every certification by its year alone', () => {
+    getCertifications().forEach((certification) => {
+      expect(certification.issued_date).toMatch(/^\d{4}$/);
+    });
+  });
+
   it('gives every project a unique slug and a local image', () => {
     const slugs = getProjects().map((p) => p.slug);
 
