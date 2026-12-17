@@ -23,9 +23,9 @@ export const experience: Experience[] = [
     title: 'Senior Escalation Engineer',
     company: 'Verkada',
     location: 'San Mateo, CA',
-    period: 'July 2025 - May 2026',
+    period: 'July 2025 - April 2026',
     start_date: '2025-07-01',
-    end_date: '2026-05-01',
+    end_date: '2026-04-01',
     description:
       'Led escalation engineering for the most complex customer issues spanning device firmware, networking, and cloud services. Mentored junior engineers and authored runbooks adopted across the team.',
     technologies: ['Python', 'SQL', 'Linux', 'Datadog', 'Networking'],
