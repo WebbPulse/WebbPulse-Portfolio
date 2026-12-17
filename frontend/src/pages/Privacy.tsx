@@ -64,7 +64,11 @@ const renderShell = (article: React.ReactNode): React.ReactNode => (
  * @returns The privacy page.
  */
 export const Privacy: React.FC = () => {
-  useDocumentMeta({ title: 'Privacy' });
+  useDocumentMeta({
+    title: 'Privacy',
+    description:
+      'How portfolio.webbpulse.com handles visitor data: short-lived server logs, no cookies, no analytics and nothing sold.',
+  });
   const data = getSiteContent();
   const email = data.email ?? 'tyler@webbpulse.com';
 

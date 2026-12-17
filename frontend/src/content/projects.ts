@@ -6,11 +6,11 @@ export const projects: Project[] = [
     id: 6,
     slug: 'standupless',
     summary:
-      'A multi-tenant issue tracker in the shape of Linear, with GitHub pull requests that move issues on their own, a 151-tool MCP server, a CLI, Slack and Discord apps, and a desktop client.',
+      'A multi-tenant issue tracker in the shape of Linear, with GitHub pull requests that move issues on their own, an MCP server with nearly 300 tools, a CLI, Slack and Discord apps, and a desktop client.',
     facts: [
       { label: 'Backend', value: '9 Lambda domains, 294 routes' },
       { label: 'Storage', value: '22 DynamoDB tables' },
-      { label: 'MCP tools', value: '151' },
+      { label: 'MCP tools', value: 'Nearly 300' },
       { label: 'Clients', value: 'Web, CLI, MCP, Slack, Discord, desktop' },
     ],
     map_node: 'standupless',
@@ -178,7 +178,7 @@ export const projects: Project[] = [
       'Cloud Functions',
       'Python',
     ],
-    github_url: 'https://github.com/WebbPulse/WebbPulse-Inventory-Management',
+    github_url: 'https://github.com/T-Webb1/WebbPulse-Inventory-Management',
     featured: true,
     display_order: 5,
     created_at: '2026-05-10T03:08:58.344075Z',
