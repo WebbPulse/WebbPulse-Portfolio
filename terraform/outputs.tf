@@ -102,3 +102,8 @@ output "deploy_targets" {
   description = "Function name to the aliases the deploy moves; its terraform output -json value is set as the LAMBDA_DEPLOY_TARGETS GitHub environment variable the shared lambda-api-deploy workflow reads"
   value       = module.api_lambda.deploy_targets
 }
+
+output "lambda_canary" {
+  description = "The lambda-api module's canary output as JSON, null when canary deployments are off. Set as the LAMBDA_CANARY GitHub environment variable, which the shared lambda-api-deploy workflow reads through canary-variable to shift the live alias through CodeDeploy instead of update-alias"
+  value       = module.api_lambda.canary == null ? null : jsonencode(module.api_lambda.canary)
+}

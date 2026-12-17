@@ -40,7 +40,7 @@ export const MAP_NODES: MapNode[] = [
     tier: 'products',
     x: 140,
     y: 90,
-    facts: ['294 routes', '22 tables', '151 MCP tools'],
+    facts: ['294 routes', '22 tables', '~300 MCP tools'],
     href: '/work/standupless',
     figureId: 'status-standupless',
   },
@@ -126,7 +126,7 @@ export const MAP_NODES: MapNode[] = [
     tier: 'aws',
     x: 700,
     y: 510,
-    facts: ['9 accounts', '6 OUs', 'Cost kill switch'],
+    facts: ['22 accounts', '6 OUs', 'Cost kill switch'],
     href: '/work/aws-organisation',
   },
 ];

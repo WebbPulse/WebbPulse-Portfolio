@@ -27,7 +27,7 @@ The plane is a FastAPI backend, a React single-page app and a Fargate runner, wi
 - **GitHub.** One GitHub App per environment. A push starts a run that waits for confirmation, a same-repo pull request starts a plan-only run, and results come back as per-workspace check runs, one aggregate check and a single PR comment.
 - **Registry and CLI compatibility.** A private module and provider registry, plus a `tfe.v2` API surface, so the stock `terraform` CLI can log in over OAuth with PKCE and use a `cloud {}` block for remote plans, applies and state commands. The real CLI exercises this against staging in CI.
 - **Provider.** `terraform-provider-webbpulse`, written in Go on the Plugin Framework, has 7 resources and 7 data sources. The platform's workspace factory uses it to manage every other workspace, so the plane's own configuration is code too.
-- **CLI.** `wp-tf`, part of my shared Python package, has nine subcommands for planning, applying, confirming and tailing logs,.
+- **CLI.** `wp-tf`, part of my shared Python package, has nine subcommands for planning, applying, confirming and tailing logs.
 
 ## Key decisions and trade-offs
 

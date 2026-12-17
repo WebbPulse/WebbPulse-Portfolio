@@ -72,4 +72,17 @@ describe('Privacy', () => {
       expect(link).toHaveAttribute('href', `mailto:${email}`);
     }
   });
+
+  it('describes the privacy policy in its own meta description', () => {
+    renderPage();
+
+    expect(
+      document.head.querySelector('meta[name="description"]')
+    ).toHaveAttribute(
+      'content',
+      expect.stringContaining(
+        'How portfolio.webbpulse.com handles visitor data'
+      )
+    );
+  });
 });
