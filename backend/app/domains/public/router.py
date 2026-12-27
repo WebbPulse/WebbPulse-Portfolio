@@ -7,6 +7,7 @@ live system figures under `/api/v1/public`.
 from typing import TypedDict
 
 from fastapi import APIRouter, Response
+from webbpulse.http import deployed_commit
 
 from app.common.version import VERSION
 
@@ -35,11 +36,14 @@ class HealthResponse(TypedDict):
         status: Always "healthy" once the process answers.
         database: "healthy" or "unhealthy", from the DynamoDB read.
         version: The deployed version.
+        commit: The deployed git commit's 40 character sha, or `None` when the
+            deployment carries none.
     """
 
     status: str
     database: str
     version: str
+    commit: str | None
 
 
 @router.get("/")
@@ -60,12 +64,17 @@ async def health_check(response: Response) -> HealthResponse:
         response: The outgoing response, whose status turns 503 on a failed read.
 
     Returns:
-        The process and database status and the deployed version.
+        The process and database status, the deployed version and the deployed commit.
     """
     database = database_status()
     if database != "healthy":
         response.status_code = 503
-    return {"status": "healthy", "database": database, "version": VERSION}
+    return {
+        "status": "healthy",
+        "database": database,
+        "version": VERSION,
+        "commit": deployed_commit(),
+    }
 
 
 FIGURES_MAX_AGE = 300
