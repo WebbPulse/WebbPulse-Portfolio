@@ -141,6 +141,8 @@ jobs:
   workflow-lint:
     name: Workflow lint
     uses: WebbPulse/.github/.github/workflows/workflow-lint.yml@v3
+    with:
+      zizmor-audits: template-injection
     permissions:
       contents: read
 
