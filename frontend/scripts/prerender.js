@@ -54,6 +54,13 @@ const escape = (text) =>
 /** The canonical URL of a route. */
 const urlFor = (path) => `${SITE_ORIGIN}${path}`;
 
+/** The robots tag for a noindex page, or its canonical link. */
+function robotsTags(meta) {
+  if (meta.noindex) return ['<meta name="robots" content="noindex" />'];
+  if (meta.canonicalUrl === null) return [];
+  return [`<link rel="canonical" href="${escape(meta.canonicalUrl)}" />`];
+}
+
 /** The head tags for one page. */
 function headTags(path, meta) {
   const title = escape(meta.title);
@@ -62,9 +69,7 @@ function headTags(path, meta) {
   const tags = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
-    meta.noindex
-      ? '<meta name="robots" content="noindex" />'
-      : `<link rel="canonical" href="${escape(urlFor(path))}" />`,
+    ...robotsTags(meta),
     `<meta property="og:type" content="${article ? 'article' : 'website'}" />`,
     '<meta property="og:site_name" content="Tyler Webb" />',
     `<meta property="og:title" content="${title}" />`,

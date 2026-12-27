@@ -1,6 +1,7 @@
 import type React from 'react';
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { formatDateTime } from '@webbpulse/app-shell/time';
 import { useCopy, type CopyStatus } from '@webbpulse/ui';
 import { PublicShell } from '../layout';
 import { getPostBySlug, getSiteContent } from '../../content';
@@ -16,7 +17,8 @@ import { MonoLabel, Sheet } from '../drawing';
  * @returns The date in US long form, such as `December 9, 2026`.
  */
 const longDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString('en-US', {
+  formatDateTime(iso, {
+    locale: 'en-US',
     year: 'numeric',
     month: 'long',
     day: 'numeric',
