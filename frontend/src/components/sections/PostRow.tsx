@@ -1,5 +1,6 @@
 import type React from 'react';
 import { Link } from 'react-router-dom';
+import { formatDateTime } from '@webbpulse/app-shell/time';
 import type { BlogPost } from '../../content';
 
 /**
@@ -10,7 +11,8 @@ import type { BlogPost } from '../../content';
  */
 function formatDate(iso?: string): string {
   return iso
-    ? new Date(iso).toLocaleDateString('en-US', {
+    ? formatDateTime(iso, {
+        locale: 'en-US',
         year: 'numeric',
         month: 'short',
         day: 'numeric',

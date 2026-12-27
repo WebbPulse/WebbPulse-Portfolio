@@ -6,8 +6,9 @@ export { useCountUp } from './useCountUp';
 export {
   useDocumentMeta,
   documentTitle,
+  canonicalUrl,
   DocumentMetaSink,
   SITE_ORIGIN,
 } from './useDocumentMeta';
-export type { MetaSink, PageMeta } from './useDocumentMeta';
+export type { DocumentMeta, MetaSink, PageMeta } from './useDocumentMeta';
 export { useClientValue } from './useClientValue';
