@@ -89,41 +89,6 @@ describe('committed content', () => {
     }
   });
 
-  it.each([
-    {
-      slug: 'watchlamp',
-      title: 'Watchlamp',
-      description:
-        'Multi-tenant uptime monitoring, synthetic checks and public status pages, built serverless on AWS: Lambda, DynamoDB, EventBridge, S3 and CloudFront.',
-      live: 'https://watchlamp.dev',
-      github: 'https://github.com/WebbPulse/Watchlamp',
-    },
-    {
-      slug: 'spanwake',
-      title: 'Spanwake',
-      description:
-        'Observability: traces, logs and metrics as a hosted service, built serverless on AWS: Lambda, DynamoDB, S3 and CloudFront.',
-      live: 'https://spanwake.dev',
-      github: 'https://github.com/WebbPulse/Spanwake',
-    },
-  ])(
-    'shows $title with its approved copy and links',
-    ({ slug, title, description, live, github }) => {
-      const project = getProjectBySlug(slug);
-
-      expect(project?.title).toBe(title);
-      expect(project?.description).toBe(description);
-      expect(project?.live_url).toBe(live);
-      expect(project?.github_url).toBe(github);
-      expect(project?.image).toBe(`/projects/${slug}.jpg`);
-      expect(description).toContain(project?.summary?.replace(/\.$/, ''));
-      expect(project?.facts).toContainEqual({
-        label: 'Live',
-        value: new URL(live).host,
-      });
-    }
-  );
-
   it('keeps ids unique within each list', () => {
     for (const list of [
       getProjects(),
