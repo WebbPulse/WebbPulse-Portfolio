@@ -1,0 +1,15 @@
+{
+  "public-cache": {
+    "attributes": [
+      {
+        "name": "pk",
+        "type": "S"
+      }
+    ],
+    "global_secondary_indexes": [],
+    "hash_key": "pk",
+    "range_key": null,
+    "stream_view_type": null,
+    "ttl_attribute": "ttl"
+  }
+}

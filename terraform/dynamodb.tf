@@ -1,12 +1,11 @@
 locals {
+  dynamodb_table_specs = jsondecode(file("${path.module}/dynamodb_tables.json"))
+
   dynamodb_tables = {
-    "public-cache" = {
-      hash_key               = "pk"
-      attributes             = [{ name = "pk", type = "S" }]
-      ttl_attribute          = "ttl"
+    for name, spec in local.dynamodb_table_specs :
+    name => merge(spec, {
       point_in_time_recovery = false
-      deletion_protection    = var.environment == "production"
-    }
+    })
   }
 }
 
@@ -18,5 +17,5 @@ module "dynamodb" {
   tables      = local.dynamodb_tables
 
   point_in_time_recovery = true
-  deletion_protection    = false
+  deletion_protection    = var.environment == "production"
 }
