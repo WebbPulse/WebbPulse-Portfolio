@@ -4,6 +4,16 @@ The descriptor, the builder, the entrypoint pair and tracing come
 from `webbpulse.composition`. What stays here is Portfolio's own: the registry row for the
 public domain and the trailing slash and domain header middleware. The public domain
 names no secret, so the shared startup check has nothing to require.
+
+The builder's `readiness`, `include_root`, `startup_check` and `telemetry_flush` options
+stay off. `include_root` and `readiness` only take effect with the shared `/health`, which
+is liveness only and would shadow the public router's `/health`, the one that reports the
+cache table and answers 503 when it cannot be read. The Lambda Web Adapter polls the
+public router's `/`, which touches no table (PORT-81). `domain_entrypoint`'s `main` already
+runs `check_secrets` once before serving, so a lifespan check would run it twice, and the
+function is instrumented, so `run_uvicorn` flushes telemetry on every invocation. The
+gateway throttles requests and the app runs no rate limiter, so the shared exempt paths
+have nothing to exempt.
 """
 
 from __future__ import annotations
