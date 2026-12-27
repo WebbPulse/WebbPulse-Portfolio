@@ -13,10 +13,13 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from webbpulse.e2e import ExpectVisible, Goto, Journey, RouteSpec
+
+if TYPE_CHECKING:
+    from webbpulse.e2e.page_budget import RequestFilter
 
 DOCUMENT_ENVIRONMENT = {
     "TESTING": "1",
@@ -186,4 +189,32 @@ def pytest_e2e_journeys(env: Any) -> list[Journey]:
     ]
 
 
-pytest_plugins = ["webbpulse.e2e"]
+@pytest.fixture(scope="session")
+def page_budget_request_filter() -> RequestFilter:
+    """Count every request a measured page makes, preflights aside, not only API calls.
+
+    The shared filter keeps the API host's calls and fails a page that made none, and the
+    blog and case study pages are prerendered and call no API, so the document, chunks,
+    styles, fonts and images are the requests worth counting here.
+
+    Returns:
+        The request filter.
+    """
+
+    def is_counted(method: str, url: str) -> bool:
+        """Whether a request is counted: every one but a CORS preflight.
+
+        Args:
+            method: The HTTP method.
+            url: The request URL.
+
+        Returns:
+            True unless the request is a preflight.
+        """
+        del url
+        return method != "OPTIONS"
+
+    return is_counted
+
+
+pytest_plugins = ["webbpulse.e2e", "webbpulse.e2e.page_budget"]
