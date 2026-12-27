@@ -199,7 +199,7 @@ export const SystemMap: React.FC<SystemMapProps> = ({ figures }) => {
           <rect
             className="map-boundary"
             x="150"
-            y="450"
+            y="465"
             width="700"
             height="120"
           />

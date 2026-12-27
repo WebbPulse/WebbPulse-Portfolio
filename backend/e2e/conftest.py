@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Final
 
 import pytest
 from webbpulse.e2e import ExpectVisible, Goto, Journey, RouteSpec
@@ -119,11 +119,41 @@ def cors_request_headers() -> tuple[str, ...]:
     return ("authorization", "content-type", "x-request-id", "x-retry-attempt")
 
 
+REAL_404_DESELECTED: Final = frozenset({("TestFrontend", "test_unknown_path_renders_the_shell")})
+"""Shared cases that expect an unknown path to answer 200 with the shell.
+
+Portfolio answers unknown paths with a real 404 through `not_found_page_path`, and the
+shared suite has no option for that yet (PLAT-910). `test_not_found_status.py` asserts
+the 404 and the not-found page in their place.
+"""
+
+
+def _expects_shell_on_unknown_path(item: pytest.Item) -> bool:
+    """Whether a collected case is one the real 404 deselects.
+
+    Args:
+        item: The collected case.
+
+    Returns:
+        True for exactly the shared cases in `REAL_404_DESELECTED`.
+    """
+    return (getattr(getattr(item, "cls", None), "__name__", ""), item.name) in REAL_404_DESELECTED
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Skip every plugin case that signs in, mints or writes, in every environment."""
+    """Deselect the shared unknown-path case and skip every case that signs in, mints or writes.
+
+    Args:
+        config: The pytest configuration.
+        items: The collected cases, edited in place.
+    """
+    deselected = [item for item in items if _expects_shell_on_unknown_path(item)]
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = [item for item in items if not _expects_shell_on_unknown_path(item)]
     skip = pytest.mark.skip(reason=NO_SIGN_IN_REASON)
     for item in items:
-        group = getattr(item.cls, "__name__", "")
+        group = getattr(getattr(item, "cls", None), "__name__", "")
         fixtures = set(getattr(item, "fixturenames", ()))
         if group in NO_SIGN_IN_GROUPS or fixtures & SIGN_IN_FIXTURES or item.get_closest_marker("e2e_writes"):
             item.add_marker(skip)
@@ -139,9 +169,10 @@ def pytest_e2e_routes(env: Any) -> list[RouteSpec]:
 
     The site has no sign-in, so no route is protected or guest-only and the plugin's
     browser sign-in cases skip, as no `pytest_e2e_login_form` hook is implemented. The
-    catch-all is declared because a router with no catch-all answers 200 with an empty
-    root and no server side probe can see it, and `/admin` is declared against the 404
-    marker so the removed panel cannot quietly come back.
+    catch-all and the removed `/admin` panel answer a real 404 at the edge, which the
+    shared clean-render case counts as a console error, so they are not declared here.
+    `test_not_found_status.py` covers both against the not-found marker, so the removed
+    panel still cannot quietly come back.
 
     Each `root_locator` names the page's own marker rather than the shared `main`, so a
     route that renders a different page than the one asked for fails here instead of
@@ -155,18 +186,6 @@ def pytest_e2e_routes(env: Any) -> list[RouteSpec]:
             path="/work/standupless",
             access="public",
             root_locator="[data-testid=page-case-study]",
-        ),
-        RouteSpec(
-            path="/admin",
-            access="public",
-            root_locator="[data-testid=page-not-found]",
-            name="public:removed-admin",
-        ),
-        RouteSpec(
-            path="/does-not-exist",
-            access="public",
-            root_locator="[data-testid=page-not-found]",
-            name="public:catch-all",
         ),
     ]
 

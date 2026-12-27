@@ -9,6 +9,7 @@ module "frontend" {
 
   cache_mode            = "forwarded_values"
   error_caching_min_ttl = 10
+  not_found_page_path   = "/404.html"
 
   index_cache_mode     = "policies"
   index_cache_policies = { cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6" }

@@ -81,6 +81,14 @@ describe('committed content', () => {
     }
   });
 
+  it('gives every project a title, a description and a stack', () => {
+    for (const project of getProjects()) {
+      expect(project.title.trim()).not.toBe('');
+      expect(project.description.trim()).not.toBe('');
+      expect(project.technologies.length).toBeGreaterThan(0);
+    }
+  });
+
   it('keeps ids unique within each list', () => {
     for (const list of [
       getProjects(),

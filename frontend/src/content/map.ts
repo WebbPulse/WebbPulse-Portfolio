@@ -27,8 +27,8 @@ export interface MapEdge {
 /** The label and vertical centre of each band. */
 export const MAP_TIERS: { id: MapTier; label: string; y: number }[] = [
   { id: 'products', label: 'Products', y: 90 },
-  { id: 'shared', label: 'Shared packages', y: 300 },
-  { id: 'aws', label: 'AWS organisation', y: 510 },
+  { id: 'shared', label: 'Shared packages', y: 370 },
+  { id: 'aws', label: 'AWS organisation', y: 520 },
 ];
 
 /** Every node on the map, in reading order. */
@@ -38,8 +38,8 @@ export const MAP_NODES: MapNode[] = [
     label: 'Standupless',
     kind: 'Issue tracker',
     tier: 'products',
-    x: 140,
-    y: 90,
+    x: 400,
+    y: 80,
     facts: ['294 routes', '22 tables', '~300 MCP tools'],
     href: '/work/standupless',
     figureId: 'status-standupless',
@@ -49,8 +49,8 @@ export const MAP_NODES: MapNode[] = [
     label: 'CarModPicker',
     kind: 'Build tracker',
     tier: 'products',
-    x: 380,
-    y: 90,
+    x: 600,
+    y: 80,
     facts: ['150 routes', '27 tables', 'MV3 extension'],
     href: '/work/carmodpicker',
     figureId: 'status-carmodpicker',
@@ -60,8 +60,8 @@ export const MAP_NODES: MapNode[] = [
     label: 'Portfolio',
     kind: 'This site',
     tier: 'products',
-    x: 620,
-    y: 90,
+    x: 500,
+    y: 220,
     facts: ['React on CloudFront', 'FastAPI on Lambda'],
     href: '/work/webbpulse-portfolio',
     figureId: 'status-portfolio',
@@ -71,10 +71,29 @@ export const MAP_NODES: MapNode[] = [
     label: 'Terraform plane',
     kind: 'Control plane',
     tier: 'products',
-    x: 860,
-    y: 90,
-    facts: ['11 workspaces', '25 Fargate runners'],
+    x: 800,
+    y: 80,
+    facts: ['27 workspaces', '25 Fargate runners'],
     href: '/work/webbpulse-terraform',
+  },
+  {
+    id: 'omnissiah',
+    label: 'Omnissiah',
+    kind: 'Agent orchestrator',
+    tier: 'products',
+    x: 200,
+    y: 80,
+    facts: ['In development', 'Claude Agent SDK'],
+    href: '/work/omnissiah',
+  },
+  {
+    id: 'webbpulse-site',
+    label: 'WebbPulse Site',
+    kind: 'Company site',
+    tier: 'products',
+    x: 300,
+    y: 220,
+    facts: ['Static React', 'CloudFront'],
   },
   {
     id: 'webbpulse-python',
@@ -82,8 +101,8 @@ export const MAP_NODES: MapNode[] = [
     kind: 'Python package',
     tier: 'shared',
     x: 220,
-    y: 300,
-    facts: ['18 modules', '6 subpackages'],
+    y: 380,
+    facts: ['21 modules', '14 subpackages'],
     href: '/work/platform-packages',
     figureId: 'release-webbpulse-python',
   },
@@ -92,9 +111,9 @@ export const MAP_NODES: MapNode[] = [
     label: '@webbpulse/*',
     kind: 'TS packages',
     tier: 'shared',
-    x: 500,
-    y: 300,
-    facts: ['7 packages', 'ESM only'],
+    x: 450,
+    y: 380,
+    facts: ['14 packages', 'ESM only'],
     href: '/work/platform-packages',
     figureId: 'release-webbpulse-typescript',
   },
@@ -103,19 +122,19 @@ export const MAP_NODES: MapNode[] = [
     label: 'platform-modules',
     kind: 'TF modules',
     tier: 'shared',
-    x: 780,
-    y: 300,
-    facts: ['23 modules', '36 examples'],
+    x: 680,
+    y: 380,
+    facts: ['32 modules', '48 examples'],
     href: '/work/platform-packages',
     figureId: 'release-terraform-aws-platform-modules',
   },
   {
     id: 'artifacts',
     label: 'Artifacts',
-    kind: 'CodeArtifact and ECR',
+    kind: 'CodeArtifact, ECR',
     tier: 'aws',
     x: 300,
-    y: 510,
+    y: 530,
     facts: ['5 repositories', '1 base image'],
     href: '/work/aws-organisation',
   },
@@ -125,7 +144,7 @@ export const MAP_NODES: MapNode[] = [
     kind: 'Accounts, guardrails',
     tier: 'aws',
     x: 700,
-    y: 510,
+    y: 530,
     facts: ['22 accounts', '6 OUs', 'Cost kill switch'],
     href: '/work/aws-organisation',
   },
@@ -135,12 +154,20 @@ export const MAP_NODES: MapNode[] = [
 export const MAP_EDGES: MapEdge[] = [
   { from: 'standupless', to: 'webbpulse-python', label: 'imports' },
   { from: 'standupless', to: 'webbpulse-typescript', label: 'imports' },
+  { from: 'standupless', to: 'platform-modules', label: 'uses modules' },
   { from: 'carmodpicker', to: 'webbpulse-python', label: 'imports' },
   { from: 'carmodpicker', to: 'webbpulse-typescript', label: 'imports' },
+  { from: 'carmodpicker', to: 'platform-modules', label: 'uses modules' },
+  { from: 'portfolio', to: 'standupless', label: 'checks' },
+  { from: 'portfolio', to: 'carmodpicker', label: 'checks' },
   { from: 'portfolio', to: 'webbpulse-python', label: 'imports' },
   { from: 'portfolio', to: 'webbpulse-typescript', label: 'imports' },
+  { from: 'portfolio', to: 'platform-modules', label: 'uses modules' },
   { from: 'control-plane', to: 'webbpulse-python', label: 'imports' },
+  { from: 'control-plane', to: 'webbpulse-typescript', label: 'imports' },
   { from: 'control-plane', to: 'platform-modules', label: 'serves registry' },
+  { from: 'webbpulse-site', to: 'webbpulse-typescript', label: 'imports' },
+  { from: 'webbpulse-site', to: 'platform-modules', label: 'uses modules' },
   { from: 'webbpulse-python', to: 'artifacts', label: 'publishes to' },
   { from: 'webbpulse-typescript', to: 'artifacts', label: 'publishes to' },
   { from: 'platform-modules', to: 'aws-org', label: 'provisions' },
@@ -235,7 +262,13 @@ export function nearestInDirection(
 }
 
 /** Half the width and height of a node box, in map units. */
-export const NODE_HALF = { width: 110, height: 44 } as const;
+export const NODE_HALF = { width: 88, height: 50 } as const;
+
+/** The gap kept between a straight drop and the node it passes. */
+export const DROP_CLEARANCE = 6;
+
+/** How far below its row an arc between non-neighbours dips, in map units. */
+export const ARC_DEPTH = 40;
 
 /** Where an edge is drawn: its path, both endpoints and its midpoint. */
 export interface EdgeGeometry {
@@ -246,14 +279,82 @@ export interface EdgeGeometry {
 }
 
 /**
- * The drawing for an edge: a vertical S-curve between tiers, or a straight run
- * between the facing sides of two nodes in the same tier.
+ * The nodes an edge has to pass between: every node, other than its ends,
+ * that sits wholly between the two ends' rows.
  *
  * @param from - The edge's source node.
  * @param to - The edge's target node.
+ * @param nodes - The nodes on the map.
+ * @returns The nodes between the two ends.
+ */
+export function nodesBetween(
+  from: MapNode,
+  to: MapNode,
+  nodes: MapNode[] = MAP_NODES
+): MapNode[] {
+  const top = Math.min(from.y, to.y) + NODE_HALF.height;
+  const bottom = Math.max(from.y, to.y) - NODE_HALF.height;
+  return nodes.filter(
+    (node) =>
+      node.id !== from.id &&
+      node.id !== to.id &&
+      node.y - NODE_HALF.height >= top &&
+      node.y + NODE_HALF.height <= bottom
+  );
+}
+
+/**
+ * The nodes in the same row as an edge's two ends that sit between them.
+ *
+ * @param from - The edge's source node.
+ * @param to - The edge's target node.
+ * @param nodes - The nodes on the map.
+ * @returns The nodes a straight run between the two ends would cross.
+ */
+export function sameRowBetween(
+  from: MapNode,
+  to: MapNode,
+  nodes: MapNode[] = MAP_NODES
+): MapNode[] {
+  const left = Math.min(from.x, to.x);
+  const right = Math.max(from.x, to.x);
+  return nodes.filter(
+    (node) =>
+      node.id !== from.id &&
+      node.id !== to.id &&
+      Math.abs(node.y - from.y) < NODE_HALF.height * 2 &&
+      node.x > left &&
+      node.x < right
+  );
+}
+
+/**
+ * The drawing for an edge: a vertical S-curve between rows, a straight run
+ * between the facing sides of two neighbours in one row, or an arc under the
+ * row when other nodes sit between them. When other nodes sit
+ * between the two rows, the edge first drops straight past them, through the
+ * gap the layout leaves under its source, and curves only after.
+ *
+ * @param from - The edge's source node.
+ * @param to - The edge's target node.
+ * @param nodes - The nodes on the map, to route around.
  * @returns The SVG path with its start, end and midpoint.
  */
-export function edgeGeometry(from: MapNode, to: MapNode): EdgeGeometry {
+export function edgeGeometry(
+  from: MapNode,
+  to: MapNode,
+  nodes: MapNode[] = MAP_NODES
+): EdgeGeometry {
+  if (from.y === to.y && sameRowBetween(from, to, nodes).length) {
+    const y = from.y + NODE_HALF.height;
+    const dip = y + ARC_DEPTH;
+    return {
+      path: `M ${from.x} ${y} C ${from.x} ${dip} ${to.x} ${dip} ${to.x} ${y}`,
+      start: [from.x, y],
+      end: [to.x, y],
+      mid: [(from.x + to.x) / 2, y + (ARC_DEPTH * 3) / 4],
+    };
+  }
   if (from.y === to.y) {
     const right = to.x > from.x;
     const x1 = from.x + (right ? NODE_HALF.width : -NODE_HALF.width);
@@ -266,11 +367,21 @@ export function edgeGeometry(from: MapNode, to: MapNode): EdgeGeometry {
     };
   }
   const down = to.y > from.y;
-  const y1 = from.y + (down ? NODE_HALF.height : -NODE_HALF.height);
-  const y2 = to.y + (down ? -NODE_HALF.height : NODE_HALF.height);
-  const mid = (y1 + y2) / 2;
+  const sign = down ? 1 : -1;
+  const y1 = from.y + sign * NODE_HALF.height;
+  const y2 = to.y - sign * NODE_HALF.height;
+  const between = nodesBetween(from, to, nodes);
+  const bend = between.length
+    ? (down ? Math.max : Math.min)(
+        ...between.map(
+          (node) => node.y + sign * (NODE_HALF.height + DROP_CLEARANCE)
+        )
+      )
+    : y1;
+  const mid = (bend + y2) / 2;
+  const drop = bend === y1 ? '' : ` L ${from.x} ${bend}`;
   return {
-    path: `M ${from.x} ${y1} C ${from.x} ${mid} ${to.x} ${mid} ${to.x} ${y2}`,
+    path: `M ${from.x} ${y1}${drop} C ${from.x} ${mid} ${to.x} ${mid} ${to.x} ${y2}`,
     start: [from.x, y1],
     end: [to.x, y2],
     mid: [(from.x + to.x) / 2, mid],

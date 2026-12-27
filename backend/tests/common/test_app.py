@@ -1,9 +1,20 @@
 """The application-wide endpoints: root, health, CORS and trailing slashes."""
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+
+DEPLOYED_SHA = "0123456789abcdef0123456789abcdef01234567"
+STAMPED_SHA = "fedcba9876543210fedcba9876543210fedcba98"
+
+
+@pytest.fixture
+def no_deployed_commit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Clear both commit sources so health reports no commit."""
+    monkeypatch.delenv("DEPLOY_COMMIT_SHA", raising=False)
+    monkeypatch.delenv("LAMBDA_TASK_ROOT", raising=False)
 
 
 @pytest.mark.api
@@ -16,16 +27,54 @@ def test_root(client: TestClient):
 
 
 @pytest.mark.api
+@pytest.mark.usefixtures("no_deployed_commit")
 def test_health(client: TestClient):
-    """Health reports healthy when the database answers."""
+    """Health reports healthy when the database answers, with no commit when none is deployed."""
     assert client.get("/health").json() == {
         "status": "healthy",
         "database": "healthy",
         "version": "1.0.0",
+        "commit": None,
     }
 
 
 @pytest.mark.api
+@pytest.mark.usefixtures("no_deployed_commit")
+def test_health_reports_commit_from_environment(client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """A valid DEPLOY_COMMIT_SHA environment variable wins over the stamped file."""
+    (tmp_path / "DEPLOY_COMMIT_SHA").write_text(f"{STAMPED_SHA}\n", encoding="utf-8")
+    monkeypatch.setenv("LAMBDA_TASK_ROOT", str(tmp_path))
+    monkeypatch.setenv("DEPLOY_COMMIT_SHA", DEPLOYED_SHA)
+    assert client.get("/health").json()["commit"] == DEPLOYED_SHA
+
+
+@pytest.mark.api
+@pytest.mark.usefixtures("no_deployed_commit")
+def test_health_reports_commit_stamped_in_the_zip(client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+    """Without the variable, the commit stamped at the Lambda task root is reported."""
+    (tmp_path / "DEPLOY_COMMIT_SHA").write_text(f"{STAMPED_SHA}\n", encoding="utf-8")
+    monkeypatch.setenv("LAMBDA_TASK_ROOT", str(tmp_path))
+    assert client.get("/health").json()["commit"] == STAMPED_SHA
+
+
+@pytest.mark.api
+@pytest.mark.usefixtures("no_deployed_commit")
+@pytest.mark.parametrize(
+    "value",
+    ["not-a-sha", DEPLOYED_SHA[:39], DEPLOYED_SHA.upper(), f"{DEPLOYED_SHA}0"],
+)
+def test_health_rejects_an_invalid_commit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, value: str
+):
+    """A commit that is not exactly 40 lowercase hex characters is reported as null."""
+    (tmp_path / "DEPLOY_COMMIT_SHA").write_text(value, encoding="utf-8")
+    monkeypatch.setenv("LAMBDA_TASK_ROOT", str(tmp_path))
+    monkeypatch.setenv("DEPLOY_COMMIT_SHA", value)
+    assert client.get("/health").json()["commit"] is None
+
+
+@pytest.mark.api
+@pytest.mark.usefixtures("no_deployed_commit")
 def test_health_reports_unhealthy_database(client: TestClient, dynamodb_resource: Any):
     """A missing table makes health answer 503 with the database unhealthy."""
     client.get("/")
@@ -36,6 +85,7 @@ def test_health_reports_unhealthy_database(client: TestClient, dynamodb_resource
         "status": "healthy",
         "database": "unhealthy",
         "version": "1.0.0",
+        "commit": None,
     }
 
 
