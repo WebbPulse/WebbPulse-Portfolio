@@ -200,7 +200,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: WebbPulse/.github/.github/workflows/lambda-api-deploy.yml@047478df32a055a3828279312b50f83ebec5b62e
+    uses: WebbPulse/.github/.github/workflows/lambda-api-deploy.yml@v3
     with:
       environment: ${{ needs.zip-gate.outputs.environment }}
       s3-bucket: ${{ needs.zip.outputs.s3-bucket }}
