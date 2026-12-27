@@ -29,7 +29,7 @@ in a shell.
 uv sync
 docker compose up -d
 export DYNAMODB_ENDPOINT_URL=http://localhost:8001
-uv run python scripts/create_local_tables.py
+uv run webbpulse-tables create-local --specs app.common.db.tables:ALL_TABLES --no-identity
 uv run uvicorn app.common.composition.app:app --reload   # root A, every route
 PORT=8013 uv run python -m app.domains.public.entrypoint # root B, as deployed
 ```
