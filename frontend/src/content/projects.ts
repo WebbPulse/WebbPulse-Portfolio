@@ -184,42 +184,6 @@ export const projects: Project[] = [
     created_at: '2026-05-10T03:08:58.344075Z',
   },
   {
-    id: 9,
-    slug: 'watchlamp',
-    summary:
-      'Multi-tenant uptime monitoring, synthetic checks and public status pages.',
-    facts: [
-      {
-        label: 'Stack',
-        value:
-          'FastAPI, Python, React, Vite, TypeScript, AWS Lambda, DynamoDB, EventBridge, S3, CloudFront, Terraform',
-      },
-      { label: 'Live', value: 'watchlamp.dev' },
-    ],
-    title: 'Watchlamp',
-    description:
-      'Multi-tenant uptime monitoring, synthetic checks and public status pages, built serverless on AWS: Lambda, DynamoDB, EventBridge, S3 and CloudFront.',
-    image: '/projects/watchlamp.jpg',
-    technologies: [
-      'FastAPI',
-      'Python',
-      'React',
-      'Vite',
-      'TypeScript',
-      'AWS Lambda',
-      'DynamoDB',
-      'EventBridge',
-      'S3',
-      'CloudFront',
-      'Terraform',
-    ],
-    github_url: 'https://github.com/WebbPulse/Watchlamp',
-    live_url: 'https://watchlamp.dev',
-    featured: true,
-    display_order: 6,
-    created_at: '2026-12-27T00:00:00Z',
-  },
-  {
     id: 5,
     slug: 'multi-source-web-data-crawler',
     title: 'Multi-Source Web Data Crawler',
