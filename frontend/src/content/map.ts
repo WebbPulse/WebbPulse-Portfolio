@@ -160,6 +160,8 @@ export const MAP_EDGES: MapEdge[] = [
   { from: 'carmodpicker', to: 'platform-modules', label: 'uses modules' },
   { from: 'portfolio', to: 'standupless', label: 'checks' },
   { from: 'portfolio', to: 'carmodpicker', label: 'checks' },
+  { from: 'omnissiah', to: 'control-plane', label: 'plans on' },
+  { from: 'standupless', to: 'control-plane', label: 'plans on' },
   { from: 'portfolio', to: 'webbpulse-python', label: 'imports' },
   { from: 'portfolio', to: 'webbpulse-typescript', label: 'imports' },
   { from: 'portfolio', to: 'platform-modules', label: 'uses modules' },

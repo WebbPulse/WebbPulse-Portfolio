@@ -7,6 +7,7 @@ import {
   NODE_HALF,
   connectedTo,
   edgeGeometry,
+  edgeTouches,
   findNode,
   nearestInDirection,
   nodeCaseStudySlug,
@@ -14,8 +15,59 @@ import {
   nodesBetween,
   sameRowBetween,
   ARC_DEPTH,
+  type MapEdge,
   type MapNode,
 } from './map';
+
+const LABEL_CHAR = 7.5;
+const LABEL_PAD = 8;
+const LABEL_HALF_HEIGHT = 8.5;
+
+/** Where an edge's label sits once drawn, in map units. */
+interface LabelBox {
+  name: string;
+  product: boolean;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+/**
+ * The box an edge's label covers at its midpoint.
+ *
+ * @param edge - The edge whose label to measure.
+ * @returns The label's box.
+ * @throws Error when either end is not a node.
+ */
+function labelBox(edge: MapEdge): LabelBox {
+  const from = findNode(edge.from);
+  const to = findNode(edge.to);
+  if (!from || !to) throw new Error('missing node');
+  const [x, y] = edgeGeometry(from, to).mid;
+  const halfWidth = (edge.label.length * LABEL_CHAR + LABEL_PAD) / 2;
+  return {
+    name: `${edge.from} ${edge.label} ${edge.to}`,
+    product: isProductEdge(edge),
+    left: x - halfWidth,
+    right: x + halfWidth,
+    top: y - LABEL_HALF_HEIGHT,
+    bottom: y + LABEL_HALF_HEIGHT,
+  };
+}
+
+/**
+ * True when both ends of the edge are products.
+ *
+ * @param edge - The edge to test.
+ * @returns True for a product-to-product edge.
+ */
+function isProductEdge(edge: MapEdge): boolean {
+  return (
+    findNode(edge.from)?.tier === 'products' &&
+    findNode(edge.to)?.tier === 'products'
+  );
+}
 
 const PROJECTS_WITHOUT_MAP_NODE = new Set([
   'webbpulse-inventory-management',
@@ -184,15 +236,48 @@ describe('map layout', () => {
   });
 
   it('links products to each other where one reads from another', () => {
-    const between = MAP_EDGES.filter((edge) => {
-      const from = findNode(edge.from);
-      const to = findNode(edge.to);
-      return from?.tier === 'products' && to?.tier === 'products';
-    }).map((edge) => `${edge.from} ${edge.label} ${edge.to}`);
+    const between = MAP_EDGES.filter(isProductEdge).map(
+      (edge) => `${edge.from} ${edge.label} ${edge.to}`
+    );
     expect(between).toEqual([
       'portfolio checks standupless',
       'portfolio checks carmodpicker',
+      'omnissiah plans on control-plane',
+      'standupless plans on control-plane',
     ]);
+  });
+
+  it('shows each product edge label clear of the labels beside it', () => {
+    for (const node of MAP_NODES) {
+      const boxes = MAP_EDGES.filter((edge) => edgeTouches(edge, node.id)).map(
+        labelBox
+      );
+      boxes.forEach((a, index) => {
+        for (const b of boxes.slice(index + 1)) {
+          if (!a.product && !b.product) continue;
+          const apart =
+            a.right <= b.left ||
+            b.right <= a.left ||
+            a.bottom <= b.top ||
+            b.bottom <= a.top;
+          expect(apart, `${a.name} overlaps ${b.name}`).toBe(true);
+        }
+      });
+    }
+  });
+
+  it('keeps every product edge label clear of the node boxes', () => {
+    for (const edge of MAP_EDGES.filter(isProductEdge)) {
+      const label = labelBox(edge);
+      for (const node of MAP_NODES) {
+        const clear =
+          label.right <= node.x - NODE_HALF.width ||
+          label.left >= node.x + NODE_HALF.width ||
+          label.bottom <= node.y - NODE_HALF.height ||
+          label.top >= node.y + NODE_HALF.height;
+        expect(clear, `${label.name} under ${node.id}`).toBe(true);
+      }
+    }
   });
 
   it('gives every product with a project card a node on the map', () => {
