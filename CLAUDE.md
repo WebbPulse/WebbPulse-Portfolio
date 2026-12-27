@@ -150,11 +150,10 @@ Follows the global delivery pipeline. Repo-specific facts and deviations:
   alias and smokes `GET /health` on it. Rollback is `update-alias live` back
   to the previous published version. `e2e.yml` runs on its completion through
   `workflow_run`, so the workflow keeps the name `Deploy Backend`.
-- **Path-scoped runs**: `actions/affected-domains@v3` computes the import
-  closure of each `app/domains/<name>/entrypoint.py`. In `ci.yml` it narrows
-  pytest shards (lint, typecheck and security still cover the whole backend);
-  `all-checks-passed` counts a skipped shard as a pass. Deploys are not
-  path-scoped by domain: any backend change rebuilds the one zip.
+- **Path-scoped runs**: none by domain. `ci.yml` runs the whole backend suite
+  as a single test group whenever `changes` reports a backend change. Deploys
+  are not path-scoped by domain either: any backend change rebuilds the one
+  zip.
 - Environment variables: `AWS_DEPLOY_ROLE_ARN`, `API_BASE_URL` (output
   `backend_url`, no trailing slash), `FRONTEND_S3_BUCKET`,
   `CLOUDFRONT_DISTRIBUTION_ID`, `LAMBDA_ARTIFACT_BUCKET`. Repository-scoped by
