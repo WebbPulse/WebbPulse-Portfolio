@@ -5,6 +5,11 @@ records the gate cookies with every request. The shared `context` fixture scrubs
 gate's policy, signature and key pair id through `redact_zip`, so this proves that a
 trace shaped like Playwright's keeps each cookie's name and none of its value. Every
 value here is made up.
+
+This checks `redact_zip` on a gate-shaped trace, not the wiring. It also passes on
+webbpulse 0.242.0, because `redact_zip` did not change in #438, and it does not guard
+that `context` hands the gate values to `redact_zip`. That wiring is private to
+webbpulse and covered by #438's own unit test.
 """
 
 import json
