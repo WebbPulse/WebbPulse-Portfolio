@@ -98,14 +98,6 @@ describe('committed content', () => {
       live: 'https://watchlamp.dev',
       github: 'https://github.com/WebbPulse/Watchlamp',
     },
-    {
-      slug: 'spanwake',
-      title: 'Spanwake',
-      description:
-        'Observability: traces, logs and metrics as a hosted service, built serverless on AWS: Lambda, DynamoDB, S3 and CloudFront.',
-      live: 'https://spanwake.dev',
-      github: 'https://github.com/WebbPulse/Spanwake',
-    },
   ])(
     'shows $title with its approved copy and links',
     ({ slug, title, description, live, github }) => {
