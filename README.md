@@ -28,7 +28,7 @@ for the shared CodeArtifact packages.
 cd backend
 docker compose up -d                        # DynamoDB Local on :8001
 export DYNAMODB_ENDPOINT_URL=http://localhost:8001
-python scripts/create_local_tables.py
+uv run webbpulse-tables create-local --specs app.common.db.tables:ALL_TABLES --no-identity
 
 uvicorn app.common.composition.app:app --reload    # every route on :8000, docs at /docs
 PORT=8013 python -m app.domains.public.entrypoint  # the way run.sh runs it on Lambda

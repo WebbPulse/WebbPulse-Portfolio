@@ -20,7 +20,7 @@ app/
 │   └── db/                 tables, client
 └── domains/
     └── public/             /, /health, /api/v1/public/figures
-scripts/                    create_local_tables
+scripts/                    canary_fault_zip
 run.sh                      What the Web Adapter execs on Lambda
 tests/                      pytest suite backed by moto
 ```
@@ -71,7 +71,7 @@ uv sync
 docker compose up -d
 export DYNAMODB_ENDPOINT_URL=http://localhost:8001
 export DYNAMODB_TABLE_PREFIX=webbpulse-development
-uv run python scripts/create_local_tables.py
+uv run webbpulse-tables create-local --specs app.common.db.tables:ALL_TABLES --no-identity
 ```
 
 **Root A**, `app.common.composition.app`, is built from the same `wiring.DOMAINS`
@@ -160,4 +160,6 @@ built.
 
 | Script | What it does |
 | --- | --- |
-| `create_local_tables.py` | Create every table against DynamoDB Local |
+| `canary_fault_zip.py` | Rewrite a built zip so its versions fail at startup, for the staging canary rollback drill |
+
+Tables come from `webbpulse-tables` (webbpulse `ops`), not a script here. `create-local --specs app.common.db.tables:ALL_TABLES --no-identity` creates them against DynamoDB Local; `export-json --specs app.common.db.tables:ALL_TABLES --out ../terraform/dynamodb_tables.json` regenerates the file Terraform reads, and `tests/common/test_table_export.py` fails when it drifts.
