@@ -250,9 +250,10 @@ def browser_artifacts_dir(e2e_env: E2EEnvironment, tmp_path_factory: pytest.Temp
     no way to turn that off, so nothing may be written there. `E2E_BROWSER_ARTIFACTS_DIR`
     is ignored for the same reason. webbpulse 0.246.0 scrubs the gate cookies, the e2e
     users' passwords and a signed-in session's token and refresh cookie from every failed
-    case's trace, but the upload itself is still unscanned and public. This override stays
-    until Portfolio calls the shared scanned-upload step from PLAT-1014, and is then
-    removed in a PR that goes to SEC for review.
+    case's trace, but still misses a bare token in a URL fragment, and the upload itself is
+    still unscanned and public. This override stays until Portfolio is on the `webbpulse`
+    release with the PLAT-1030 fix (0.248.0) and calls the shared scanned-upload step from
+    PLAT-1014, and is then removed in a PR that goes to SEC for review.
 
     Args:
         e2e_env: The environment under test, taken so the signature matches the plugin's.
