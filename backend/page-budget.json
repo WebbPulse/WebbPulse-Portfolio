@@ -1,9 +1,19 @@
 {
   "runs": 5,
   "pages": {
-    "home": {},
-    "blog": {},
-    "case_study": {},
+    "home": {"max_ready_ms": 2500, "max_lcp_ms": 2500},
+    "blog": {"max_ready_ms": 1500, "max_lcp_ms": 2500},
+    "case_study": {"max_ready_ms": 1500, "max_lcp_ms": 2500},
     "blog_post": {}
+  },
+  "baseline": {
+    "run_id": 52076841433,
+    "runner": "ubuntu24",
+    "date": "2026-12-27",
+    "pages": {
+      "home": {"ready_ms": 721, "lcp_ms": 764, "inp_ms": null},
+      "blog": {"ready_ms": 564, "lcp_ms": 732, "inp_ms": null},
+      "case_study": {"ready_ms": 623, "lcp_ms": 856, "inp_ms": null}
+    }
   }
 }
