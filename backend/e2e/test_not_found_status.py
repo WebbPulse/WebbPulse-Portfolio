@@ -3,7 +3,9 @@
 CloudFront serves the prerendered `/404.html` with status 404 for any key the bucket does
 not hold, through the `spa-frontend` `not_found_page_path` input. Each case opens the
 page in a new browser context on the web origin, with the staging gate cookies where
-there is a gate, so the status read is the one a crawler sees.
+there is a gate, so the status read is the one a crawler sees. A local run serves the
+build through `vite preview`, which has no edge and answers every path with the SPA shell,
+so the unknown-path cases run only against a deployed environment.
 """
 
 from __future__ import annotations
@@ -49,13 +51,16 @@ def web_page(browser: Any, e2e_env: Any, gate_cookies: GateCookies | None) -> It
 
 
 @pytest.mark.parametrize("path", UNKNOWN_PATHS)
-def test_unknown_path_answers_404_with_the_not_found_page(path: str, web_page: Any) -> None:
+def test_unknown_path_answers_404_with_the_not_found_page(path: str, web_page: Any, e2e_env: Any) -> None:
     """An unknown path answers status 404 and renders the not-found page.
 
     Args:
         path: The unknown path to open.
         web_page: A page on the web origin.
+        e2e_env: The run's environment.
     """
+    if e2e_env.is_local:
+        pytest.skip("The local stack has no CloudFront edge to answer a missing key with 404.")
     response = web_page.goto(path)
     assert response is not None
     assert response.status == 404, f"GET {path} answered {response.status}"
