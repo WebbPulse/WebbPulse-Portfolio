@@ -248,10 +248,12 @@ def browser_artifacts_dir(e2e_env: E2EEnvironment, tmp_path_factory: pytest.Temp
     access token in the login response body and the refresh cookie in `Set-Cookie`. The
     shared `e2e.yml@v3` uploads `backend/e2e-browser-artifacts` as a public artifact with
     no way to turn that off, so nothing may be written there. `E2E_BROWSER_ARTIFACTS_DIR`
-    is ignored for the same reason. webbpulse 0.244.0 (#438) scrubs the gate cookies and
-    the e2e users' passwords but not a signed-in session's token or refresh cookie, so this
-    override stays until Portfolio is on the `webbpulse` release that closes PLAT-991,
-    which also scrubs those, and is removed in a PR that goes to SEC for review.
+    is ignored for the same reason. webbpulse 0.246.0 scrubs the gate cookies, the e2e
+    users' passwords and a signed-in session's token and refresh cookie from every failed
+    case's trace, but still misses a bare token in a URL fragment, and the upload itself is
+    still unscanned and public. This override stays until Portfolio is on the `webbpulse`
+    release with the PLAT-1030 fix (0.248.0) and calls the shared scanned-upload step from
+    PLAT-1014, and is then removed in a PR that goes to SEC for review.
 
     Args:
         e2e_env: The environment under test, taken so the signature matches the plugin's.
