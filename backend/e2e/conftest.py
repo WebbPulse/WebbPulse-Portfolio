@@ -244,11 +244,14 @@ def browser_artifacts_dir(e2e_env: E2EEnvironment, tmp_path_factory: pytest.Temp
     """Where browser traces and screenshots go: a pytest temporary directory outside `backend/`.
 
     Overrides the `webbpulse.e2e.browser` fixture of the same name and scope for SEC-88.
-    Playwright traces carry the signed staging gate cookies, and the shared `e2e.yml@v3`
-    uploads `backend/e2e-browser-artifacts` as a public artifact with no way to turn that
-    off, so nothing may be written there. `E2E_BROWSER_ARTIFACTS_DIR` is ignored for the
-    same reason. This override stays until Portfolio is on the `webbpulse` release that
-    contains webbpulse-python #438, and is removed in a PR that goes to SEC for review.
+    Playwright traces carry the signed staging gate cookies and, for a signed-in case, the
+    access token in the login response body and the refresh cookie in `Set-Cookie`. The
+    shared `e2e.yml@v3` uploads `backend/e2e-browser-artifacts` as a public artifact with
+    no way to turn that off, so nothing may be written there. `E2E_BROWSER_ARTIFACTS_DIR`
+    is ignored for the same reason. webbpulse 0.244.0 (#438) scrubs the gate cookies and
+    the e2e users' passwords but not a signed-in session's token or refresh cookie, so this
+    override stays until Portfolio is on the `webbpulse` release that closes PLAT-991,
+    which also scrubs those, and is removed in a PR that goes to SEC for review.
 
     Args:
         e2e_env: The environment under test, taken so the signature matches the plugin's.
