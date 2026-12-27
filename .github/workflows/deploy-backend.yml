@@ -16,6 +16,7 @@ on:
       - "!backend/scripts/**"
       - "!backend/README.md"
       - "!backend/docs/**"
+      - "terraform/**"
       - ".github/workflows/deploy-backend.yml"
 
 permissions:
@@ -67,6 +68,15 @@ jobs:
             echo "enabled=${ENABLED}"
             echo "fault-injection=${FAULT_INJECTION}"
           } >> "$GITHUB_OUTPUT"
+
+  plane-apply:
+    permissions:
+      contents: read
+      checks: read
+    uses: WebbPulse/.github/.github/workflows/plane-apply-wait.yml@v3
+    with:
+      plane-check-name: webbpulse-terraform
+      workspace: ${{ github.ref_name == 'main' && 'WebbPulse-Portfolio' || 'WebbPulse-Portfolio-staging' }}
 
   zip:
     needs: zip-gate
@@ -179,9 +189,10 @@ jobs:
 
   deploy:
     name: Publish the zip to the API function
-    needs: [zip-gate, zip, fault-injection]
+    needs: [zip-gate, zip, fault-injection, plane-apply]
     if: >-
       !cancelled()
+      && needs.plane-apply.result == 'success'
       && needs.zip-gate.outputs.enabled == 'true'
       && needs.zip.result == 'success'
       && (needs.zip-gate.outputs.fault-injection == 'true' && needs.fault-injection.result == 'success'
