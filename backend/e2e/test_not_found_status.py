@@ -37,8 +37,14 @@ NOT_FOUND_PATHS: Final = (
 """Paths no prerendered object stands behind: one at each depth the site routes, the
 removed admin panel, and the catch-all the shared route list used to declare."""
 
-MISSING_CASE_STUDY_HEADING: Final = "Case study not found"
-"""The heading the case study page paints for a slug with no entry."""
+NOT_FOUND_HEADING: Final = "Page not found"
+"""The heading the not-found page paints."""
+
+MISSING_ENTRY_HEADINGS: Final = {
+    "/blog/": "Post not found",
+    "/work/": "Case study not found",
+}
+"""The heading each slug route paints, on the client, for a slug with no entry."""
 
 KNOWN_PATHS: Final = ("/", "/blog", "/privacy", "/work/standupless")
 """Prerendered routes the sitemap must list, so an empty sitemap cannot pass vacuously."""
@@ -110,20 +116,23 @@ def is_not_found_document_error(entry: tuple[str, str | None], document_url: str
     return text.startswith(NOT_FOUND_RESOURCE_ERROR) and url == document_url
 
 
-def not_found_marker_for(path: str) -> str:
-    """The root element an unknown path paints once the 404 document has loaded.
+def not_found_page_for(path: str) -> tuple[str, str]:
+    """The root element and heading an unknown path settles on once the client renders.
 
-    The case study route resolves any `/work/<slug>` on the client and paints its own
-    missing-entry page, so an unknown slug there keeps the case study marker; every
-    other unknown path paints the not-found page.
+    The edge answers every unknown path with the prerendered not-found page, but the
+    blog post and case study routes match any slug on the client and replace it with
+    their own missing-entry page, so an unknown slug there settles on that page instead.
 
     Args:
         path: The unknown path.
 
     Returns:
-        The marker selector.
+        The marker selector and the heading it paints.
     """
-    return PREFIX_MARKERS["/work/"] if path.startswith("/work/") else NOT_FOUND_MARKER
+    for prefix, heading in MISSING_ENTRY_HEADINGS.items():
+        if path.startswith(prefix):
+            return PREFIX_MARKERS[prefix], heading
+    return NOT_FOUND_MARKER, NOT_FOUND_HEADING
 
 
 def marker_for(path: str) -> str:
@@ -231,11 +240,8 @@ def test_unknown_path_answers_404_with_the_not_found_page(
     response = web_page.goto(path, wait_until="domcontentloaded")
     assert response is not None
     assert response.status == 404, f"GET {path} answered {response.status}"
-    marker = web_page.locator(not_found_marker_for(path))
-    marker.wait_for(state="visible")
-    assert marker.locator("*").count() > 0, f"{path} rendered an empty not-found page"
-    if path.startswith("/work/"):
-        marker.get_by_role("heading", name=MISSING_CASE_STUDY_HEADING).wait_for(state="visible")
+    marker_selector, heading = not_found_page_for(path)
+    web_page.locator(marker_selector).get_by_role("heading", name=heading).wait_for(state="visible")
     web_page.wait_for_timeout(500)
     unexpected = [entry for entry in console_log.entries if not is_not_found_document_error(entry, response.url)]
     allowed = len(console_log.entries) - len(unexpected)
