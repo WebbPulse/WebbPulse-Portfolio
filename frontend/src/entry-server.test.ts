@@ -4,6 +4,7 @@ import {
   preloadPages,
   prerenderRoutes,
   render,
+  SITE_ORIGIN,
 } from './entry-server';
 
 describe('entry-server render', () => {
@@ -17,6 +18,9 @@ describe('entry-server render', () => {
 
       expect(page.html).not.toBe('');
       expect(page.meta.noindex).toBe(path === NOT_FOUND_PATH);
+      expect(page.meta.canonicalUrl).toBe(
+        path === NOT_FOUND_PATH ? null : `${SITE_ORIGIN}${path}`
+      );
     }
   });
 });

@@ -1,7 +1,8 @@
 """Every DynamoDB table this backend owns, and the repository wiring over them.
 
-One registry of `webbpulse.dynamodb.TableSpec`, so the test suite, the local table
-script and Terraform describe the same shapes.
+One registry of `webbpulse.dynamodb.TableSpec`, so the test suite, `webbpulse-tables
+create-local` and Terraform, through the exported `terraform/dynamodb_tables.json`,
+describe the same shapes.
 """
 
 from typing import Final
@@ -24,8 +25,9 @@ PUBLIC_CACHE_TABLE: Final = TableSpec(
 """The public cache table's keys and TTL."""
 
 ALL_TABLES: Final[tuple[TableSpec, ...]] = (PUBLIC_CACHE_TABLE,)
-"""Every table this backend owns, in creation order. The suite and the local table
-script pass it to `webbpulse.dynamodb.create_tables`."""
+"""Every table this backend owns, in creation order. The suite passes it to
+`webbpulse.dynamodb.create_tables`, and `webbpulse-tables` reads it as
+`app.common.db.tables:ALL_TABLES` for `create-local` and `export-json`."""
 
 
 def repository(entity: str) -> Repository:
