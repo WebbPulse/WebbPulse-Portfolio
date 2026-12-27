@@ -30,7 +30,6 @@ module "api" {
     requestTime             = "$context.requestTime"
     httpMethod              = "$context.httpMethod"
     routeKey                = "$context.routeKey"
-    path                    = "$context.path"
     status                  = "$context.status"
     responseLength          = "$context.responseLength"
     integrationErrorMessage = "$context.integrationErrorMessage"
