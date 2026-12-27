@@ -1,0 +1,9 @@
+{
+  "runs": 5,
+  "pages": {
+    "home": {},
+    "blog": {},
+    "case_study": {},
+    "blog_post": {}
+  }
+}
