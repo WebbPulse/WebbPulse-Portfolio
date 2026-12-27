@@ -12,5 +12,7 @@ module "staging_access_gate" {
 
   http_api_id = module.api.api_id
 
+  origin_verify_version = 2
+
   viewer_request_handler_js = module.frontend.viewer_request_handler_js
 }
