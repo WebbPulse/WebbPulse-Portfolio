@@ -49,6 +49,7 @@
     "@vitejs/plugin-react-swc": "^4.3.3",
     "@vitest/coverage-v8": "^5.1.2",
     "@vitest/ui": "^5.0.0",
+    "@webbpulse/bundle-budget": "0.1.0",
     "@webbpulse/eslint-config": "0.18.0",
     "@webbpulse/tsconfig": ">=0.13.0 <1",
     "eslint": "^10.17.0",
