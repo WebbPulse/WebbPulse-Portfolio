@@ -47,6 +47,19 @@ describe('SystemMap', () => {
     expect(node('carmodpicker')).toHaveAttribute('data-state', 'dim');
   });
 
+  it('labels the products that plan on the control plane', () => {
+    const { container, node } = renderMap();
+
+    fireEvent.mouseEnter(node('control-plane'));
+
+    expect(node('standupless')).toHaveAttribute('data-state', 'linked');
+    expect(node('omnissiah')).toHaveAttribute('data-state', 'linked');
+    const labels = [...container.querySelectorAll('.map-edge-label')].map(
+      (label) => label.textContent
+    );
+    expect(labels.filter((label) => label === 'plans on')).toHaveLength(2);
+  });
+
   it('moves focus with the arrow keys', () => {
     const { node } = renderMap();
 

@@ -93,6 +93,11 @@ output "e2e_gate_key_pair_id" {
   value       = one(module.staging_access_gate[*].signing_key_pair_id)
 }
 
+output "e2e_gate_key_pair_id_ssm_parameter_name" {
+  description = "SSM String parameter holding the CloudFront public key id the gate trusts, rewritten in the same apply that rotates the signing key, so shared e2e reads the id beside the key instead of the hand-set E2E_GATE_KEY_PAIR_ID variable. Null when the gate is off"
+  value       = one(module.staging_access_gate[*].signing_key_pair_id_ssm_parameter_name)
+}
+
 output "e2e_gate_cookie_domain" {
   description = "Domain the gate's signed cookies are scoped to, set as the E2E_GATE_COOKIE_DOMAIN environment variable. Null when the gate is off"
   value       = one(module.staging_access_gate[*].cookie_domain)

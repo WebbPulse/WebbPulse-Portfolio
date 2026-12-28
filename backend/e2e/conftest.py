@@ -19,6 +19,9 @@ import pytest
 from webbpulse.e2e import ExpectVisible, Goto, Journey, RouteSpec
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
+    from webbpulse.e2e import E2EEnvironment
     from webbpulse.e2e.page_budget import RequestFilter
 
 DOCUMENT_ENVIRONMENT = {
@@ -234,6 +237,33 @@ def page_budget_request_filter() -> RequestFilter:
         return method != "OPTIONS"
 
     return is_counted
+
+
+@pytest.fixture(scope="session")
+def browser_artifacts_dir(e2e_env: E2EEnvironment, tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Where browser traces and screenshots go: a pytest temporary directory outside `backend/`.
+
+    Overrides the `webbpulse.e2e.browser` fixture of the same name and scope for SEC-88.
+    Playwright traces carry the signed staging gate cookies and, for a signed-in case, the
+    access token in the login response body and the refresh cookie in `Set-Cookie`. The
+    shared `e2e.yml@v3` uploads `backend/e2e-browser-artifacts` as a public artifact with
+    no way to turn that off, so nothing may be written there. `E2E_BROWSER_ARTIFACTS_DIR`
+    is ignored for the same reason. webbpulse 0.246.0 scrubs the gate cookies, the e2e
+    users' passwords and a signed-in session's token and refresh cookie from every failed
+    case's trace, but still misses a bare token in a URL fragment, and the upload itself is
+    still unscanned and public. This override stays until Portfolio is on the `webbpulse`
+    release with the PLAT-1030 fix (0.248.0) and calls the shared scanned-upload step from
+    PLAT-1014, and is then removed in a PR that goes to SEC for review.
+
+    Args:
+        e2e_env: The environment under test, taken so the signature matches the plugin's.
+        tmp_path_factory: pytest's session temporary directory factory.
+
+    Returns:
+        A fresh directory under pytest's base temporary directory.
+    """
+    del e2e_env
+    return tmp_path_factory.mktemp("e2e-browser-artifacts")
 
 
 pytest_plugins = ["webbpulse.e2e", "webbpulse.e2e.page_budget"]
