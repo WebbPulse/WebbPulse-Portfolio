@@ -7,6 +7,15 @@ const blogFiles = import.meta.glob<string>('./blog/*.md', {
   eager: true,
 });
 
+const stagingBlogFiles: Record<string, string> =
+  import.meta.env.VITE_STAGING_FIXTURES === 'true'
+    ? import.meta.glob<string>('./staging/blog/*.md', {
+        query: '?raw&frontmatter',
+        import: 'default',
+        eager: true,
+      })
+    : {};
+
 const workFiles = import.meta.glob<string>('./work/*.md', {
   query: '?raw&frontmatter',
   import: 'default',
@@ -119,14 +128,15 @@ export function buildCaseStudies(files: Record<string, string>): CaseStudy[] {
 
 /**
  * Every blog post file under `content/blog`, parsed against `categories`,
- * frontmatter only. The bodies stay out of the main bundle; `blogBodies`
- * loads them for the post page.
+ * frontmatter only. Staging builds, which set `VITE_STAGING_FIXTURES=true`,
+ * add the fixture posts under `content/staging/blog`. The bodies stay out of
+ * the main bundle; `blogBodies` loads them for the post page.
  *
  * @param categories - The known categories.
  * @returns The posts, without bodies.
  */
 export function loadPosts(categories: Category[]): BlogPost[] {
-  return buildPosts(blogFiles, categories);
+  return buildPosts({ ...blogFiles, ...stagingBlogFiles }, categories);
 }
 
 /**

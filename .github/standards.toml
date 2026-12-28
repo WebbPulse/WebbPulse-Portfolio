@@ -2,5 +2,5 @@
 python = "0.220.0"
 
 [markdown]
-content = ["frontend/src/content/work"]
+content = ["frontend/src/content/staging/blog", "frontend/src/content/work"]
 decision = "PLAT-411"
