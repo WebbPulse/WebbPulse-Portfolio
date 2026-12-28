@@ -4,7 +4,7 @@
     "home": {"max_ready_ms": 2500, "max_lcp_ms": 2500},
     "blog": {"max_ready_ms": 1500, "max_lcp_ms": 2500},
     "case_study": {"max_ready_ms": 1500, "max_lcp_ms": 2500},
-    "blog_post": {}
+    "blog_post": {"max_ready_ms": 1500, "max_lcp_ms": 2500}
   },
   "baseline": {
     "run_id": 52076841433,
