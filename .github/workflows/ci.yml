@@ -166,7 +166,6 @@ jobs:
       contents: read
     with:
       working-directories: terraform
-      tooling-ref: v3
 
   all-checks-passed:
     name: all-checks-passed
