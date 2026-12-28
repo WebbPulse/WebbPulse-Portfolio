@@ -12,7 +12,6 @@ no longer exist.
 from __future__ import annotations
 
 import os
-from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Final
 
 import pytest
@@ -81,7 +80,7 @@ def _merged_document() -> dict[str, Any]:
     for name, value in DOCUMENT_ENVIRONMENT.items():
         os.environ.setdefault(name, value)
 
-    from app.common.composition.wiring import DOMAIN_NAMES, build_domain_app
+    from app.common.composition.wiring import DOMAIN_NAMES, build_domain_app  # noqa: PLC0415
 
     merged: dict[str, Any] = {}
     info: dict[str, Any] = {}
@@ -106,7 +105,7 @@ def e2e_openapi_document() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="session")
-def openapi_document() -> Mapping[str, Any]:
+def openapi_document() -> dict[str, Any]:
     """The same document, for the fixtures that take it."""
     return e2e_openapi_document()
 
@@ -162,12 +161,15 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(skip)
 
 
-def pytest_e2e_cleanup(env: Any, phase: str, created: Sequence[Any]) -> Any:
-    """Nothing to clean up: no case writes, so a run creates nothing."""
-    return None
+def pytest_e2e_cleanup() -> None:
+    """Nothing to clean up: no case writes, so a run creates nothing.
+
+    Takes none of the hook's arguments, which pluggy allows for an implementation that
+    reads none of them.
+    """
 
 
-def pytest_e2e_routes(env: Any) -> list[RouteSpec]:
+def pytest_e2e_routes() -> list[RouteSpec]:
     """Every route `App.tsx` declares, all of them public.
 
     The site has no sign-in, so no route is protected or guest-only and the plugin's
@@ -193,7 +195,7 @@ def pytest_e2e_routes(env: Any) -> list[RouteSpec]:
     ]
 
 
-def pytest_e2e_journeys(env: Any) -> list[Journey]:
+def pytest_e2e_journeys() -> list[Journey]:
     """The one flow a reader takes through the real UI.
 
     The public blog index has to paint its own list rather than the shell alone, which

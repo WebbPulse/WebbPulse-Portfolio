@@ -49,9 +49,9 @@ jobs:
       working-directory: backend
       install-command: >-
         uv lock --check &&
-        uv sync --locked &&
+        uv sync --locked --group e2e &&
         uv run --no-sync python -c "import importlib.metadata as m; print('webbpulse', m.version('webbpulse'))"
-      ruff-target: "app tests"
+      ruff-target: "app tests e2e"
       typecheck-command: pyright
       security-commands: |
         bandit -r app -ll

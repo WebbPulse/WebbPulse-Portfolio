@@ -1,6 +1,6 @@
 {
   "extends": ".webbpulse/pyrightconfig.json",
-  "include": ["app"],
+  "include": ["app", "e2e"],
   "venvPath": ".",
   "venv": ".venv",
   "exclude": [
