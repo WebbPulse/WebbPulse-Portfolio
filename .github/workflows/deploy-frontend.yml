@@ -33,6 +33,8 @@ jobs:
       codeartifact-domain-owner-variable: CODEARTIFACT_DOMAIN_OWNER
       staging-enabled-variable: STAGING_DEPLOY_ENABLED
       build-env-from-vars: '{"VITE_API_BASE_URL": {"variable": "API_BASE_URL", "suffix": "/api/v1"}}'
+      build-env-json: >-
+        ${{ github.ref_name != 'main' && '{"VITE_STAGING_FIXTURES": "true"}' || '{}' }}
       invalidate-cloudfront: false
       aws-region: us-west-2
       codeartifact-domain: webbpulse
