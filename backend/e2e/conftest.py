@@ -18,7 +18,6 @@ import pytest
 from webbpulse.e2e import ExpectVisible, Goto, Journey, RouteSpec
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from pathlib import Path
 
     from webbpulse.e2e import E2EEnvironment
@@ -106,7 +105,7 @@ def e2e_openapi_document() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="session")
-def openapi_document() -> Mapping[str, Any]:
+def openapi_document() -> dict[str, Any]:
     """The same document, for the fixtures that take it."""
     return e2e_openapi_document()
 
