@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react-swc';
 import tailwindcss from '@tailwindcss/vite';
 import { bundleBudgetPlugin } from '@webbpulse/bundle-budget';
 import { markdownFrontmatter } from './build/markdownFrontmatter.ts';
+import { prerenderedPreview } from './build/prerenderedPreview.ts';
 import { themeInitScript } from './build/themeInitScript.ts';
 
 export default defineConfig(({ mode, isSsrBuild }) => ({
@@ -12,6 +13,7 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
     markdownFrontmatter(),
     themeInitScript(),
     bundleBudgetPlugin(),
+    prerenderedPreview(),
   ],
   build: { manifest: !isSsrBuild },
   server: {
