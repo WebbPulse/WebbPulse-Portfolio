@@ -46,7 +46,7 @@ jobs:
       actions: read
       id-token: write
       checks: write
-    uses: WebbPulse/.github/.github/workflows/e2e.yml@6ccafc8b84b71c14c3b83118fbbaa16936b8a451 # v3.185.0
+    uses: WebbPulse/.github/.github/workflows/e2e.yml@22583e1a612b7ac15eda06140478caafc6b50ac9 # v3.188.0
     with:
       sha: ${{ inputs.sha }}
       deploy-workflows: "Deploy Backend, Deploy Frontend"
