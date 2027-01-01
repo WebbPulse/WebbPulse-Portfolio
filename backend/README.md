@@ -26,6 +26,7 @@ run.sh                      What the Web Adapter execs on Lambda
 tests/                      pytest suite backed by moto
 e2e/                        Browser suite for a whole stack, see the root README
 page-budget.json            Page weight and timing limits the e2e suite enforces
+page-budget.production.json The same limits for production, which has no blog post yet
 ```
 
 `app/domains/public/entrypoint.py` is root B, the module the deployed function
