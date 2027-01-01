@@ -1,17 +1,18 @@
 # Frontend
 
-React 19 and TypeScript on Vite, styled with Tailwind CSS. It serves the public
-portfolio and blog. Content lives in typed files under `src/content/`; there
-is no admin panel and no sign-in.
+The portfolio site: React 19 and TypeScript on Vite, styled with Tailwind CSS
+and prerendered to HTML at build time. Content lives in typed files under
+`src/content/`; there is no admin panel and no sign-in.
 
 ## Routes
 
-| Path                   | What it is                      |
-| ---------------------- | ------------------------------- |
-| `/`                    | The portfolio                   |
-| `/blog`, `/blog/:slug` | The blog index and a post       |
-| `/privacy`             | The public privacy policy       |
-| anything else          | The 404 page, `/admin` included |
+| Path                   | What it is                                            |
+| ---------------------- | ----------------------------------------------------- |
+| `/`                    | The portfolio                                         |
+| `/work/:slug`          | A project case study                                  |
+| `/blog`, `/blog/:slug` | The blog index and a post. No posts are published yet |
+| `/privacy`             | The public privacy policy                             |
+| anything else          | The 404 page                                          |
 
 ## Getting started
 
@@ -19,16 +20,16 @@ Prerequisites: Node 22, npm, and an AWS login to the WebbPulse Identity Center
 for the shared packages.
 
 ```bash
-npm install       # fetch a CodeArtifact token first, below
+npm ci            # fetch a CodeArtifact token first, below
 npm run dev:local # :5173, proxies /api to localhost:8000
 ```
 
 ### Shared packages from CodeArtifact
 
-`@webbpulse/api-client`, `config`, `tsconfig` and `eslint-config` are
-published to CodeArtifact rather than the public registry. `frontend/.npmrc` points the `@webbpulse` scope at that
-repository but deliberately holds no token. Before your first install, fetch a
-12 hour one:
+The `@webbpulse/*` packages in `package.json` are published to CodeArtifact
+rather than the public registry. `frontend/.npmrc` points the `@webbpulse` scope
+at that repository but deliberately holds no token. Before your first install,
+fetch a 12 hour one:
 
 ```bash
 aws codeartifact login --tool npm \
@@ -52,12 +53,12 @@ use these profiles at all and obtains a token over OIDC.
 | -------------------------------- | --------------------------------------------------------------- |
 | `npm run dev:local`              | Dev server on :5173, proxying `/api` to localhost:8000          |
 | `npm run dev:remote-api`         | Dev server against `https://api.portfolio.webbpulse.com/api/v1` |
-| `npm run build`                  | `tsc -b` then a Vite production build                           |
+| `npm run build`                  | Type-check, build, then prerender every route                   |
 | `npm run lint`, `lint:fix`       | ESLint                                                          |
 | `npm run format`, `format:check` | Prettier                                                        |
 | `npm run test`                   | Vitest in watch mode                                            |
 | `npm run test:run`               | Vitest once. CI appends `-- --coverage`                         |
-| `npm run preview`                | Serve the built bundle                                          |
+| `npm run preview`                | Serve the built site                                            |
 
 There is no `npm run dev`. Use `dev:local`.
 
@@ -66,12 +67,13 @@ There is no `npm run dev`. Use `dev:local`.
 The bundle's configuration comes from the deploy workflow's build step only.
 There is no `.env` file and no Terraform input for it.
 
-| Variable            | Meaning                                                                                                         |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL` | API base. Set from the environment's `API_BASE_URL`; falls back to `https://api.portfolio.webbpulse.com/api/v1` |
+| Variable                | Meaning                                                                                                         |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`     | API base. Set from the environment's `API_BASE_URL`; falls back to `https://api.portfolio.webbpulse.com/api/v1` |
+| `VITE_STAGING_FIXTURES` | `true` on staging builds only. Publishes a fixture blog post so the e2e suite can measure a post page           |
 
-In local dev Vite proxies `/api/*` to `http://localhost:8000`, so neither needs
-setting.
+In local dev Vite proxies `/api/*` to `http://localhost:8000`, so neither variable
+needs setting.
 
 ## API layer
 
@@ -82,24 +84,16 @@ configuration is `@webbpulse/config`. That client rejects on a non-2xx, so
 
 ## Structure
 
-```
-src/
-├── components/   common, layout and section components
-├── pages/        Home, Privacy, NotFound
-├── hooks/        custom React hooks
-├── services/     api.ts
-├── types/        shared TypeScript types
-├── utils/        helpers
-└── styles/       global styles
-```
+`src/` holds the application; see [src/README.md](src/README.md). `build/` holds
+the Vite plugins, `scripts/prerender.js` writes each route's HTML, `sitemap.xml`
+and `robots.txt`, and `public/` holds static files.
 
 ## Deploys
 
 A push to `staging` or `main` touching `frontend/**` runs `deploy-frontend.yml`,
-which resolves the GitHub Environment from the branch and calls the org
-`spa-deploy.yml@v3`: CodeArtifact login, `npm run build`, `s3 sync --delete`, then
-a CloudFront invalidation. It does not wait on HCP Terraform: applies are confirmed
-by hand and never auto-run, so a deploy cannot race one.
+which calls the org `spa-deploy.yml@v3`: CodeArtifact login, `npm ci`,
+`npm run build`, then an upload to the site bucket. HTML is uploaded with
+`no-cache`, so the deploy makes no CloudFront invalidation.
 
 ## Image credits
 
