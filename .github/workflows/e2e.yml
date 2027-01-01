@@ -55,6 +55,7 @@ jobs:
       pytest-args: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && '-o addopts=' || '-o addopts= -n auto --dist loadgroup' }}
       codeartifact-domain: webbpulse
       read-only-environments: "production,staging"
+      page-budget-config: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'page-budget.production.json' || 'page-budget.json' }}
       enforce-page-budget: true
       terraform-workspaces: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 'WebbPulse-Portfolio' || 'WebbPulse-Portfolio-staging' }}
       terraform-timeout-minutes: ${{ (github.event.workflow_run.head_branch || github.ref_name) == 'main' && 45 || 20 }}
