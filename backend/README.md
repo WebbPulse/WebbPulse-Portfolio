@@ -1,8 +1,9 @@
 # Portfolio API Backend
 
-One FastAPI application, the `public` domain, running as a zip Lambda behind an API Gateway HTTP API, with one DynamoDB cache table. It serves
-the live system figures the site shows. Every other page is static content in
-`frontend/src/content/`, and the frontend build writes `sitemap.xml` and
+One FastAPI application, the `public` domain, running as a zip Lambda behind an
+API Gateway HTTP API, with one DynamoDB cache table. It serves the live system
+figures the site shows. Every page is static content built from
+`frontend/src/content/`, and the frontend build also writes `sitemap.xml` and
 `robots.txt`.
 
 ## Layout
@@ -23,6 +24,8 @@ app/
 scripts/                    canary_fault_zip
 run.sh                      What the Web Adapter execs on Lambda
 tests/                      pytest suite backed by moto
+e2e/                        Browser suite for a whole stack, see the root README
+page-budget.json            Page weight and timing limits the e2e suite enforces
 ```
 
 `app/domains/public/entrypoint.py` is root B, the module the deployed function
@@ -58,7 +61,7 @@ It holds the computed `public-figures` item and its refresh lease.
 ## Local development
 
 Dependencies live in `pyproject.toml` and are pinned by the committed `uv.lock`.
-Install uv 0.12.10, then point it at the CodeArtifact index that serves the
+Install the uv version `pyproject.toml` requires, then point it at the CodeArtifact index that serves the
 private `webbpulse` package. The index URL carries the `aws@` username, and uv
 authenticates through the `keyrings.codeartifact` keyring backend: set
 `UV_KEYRING_PROVIDER=subprocess` and point your keyringrc at the
@@ -98,13 +101,14 @@ and `pip-audit` over `uv export`.
 
 ```bash
 uv run python -m pytest
-uv run ruff check app tests
-uv run ruff format --check app tests
+uv run ruff check app tests e2e
+uv run ruff format --check app tests e2e
+uv run pyright
 ```
 
 Tests run against moto; no AWS credentials or local DynamoDB are needed. See
-`tests/README.md`. `pytest.ini` defines the markers `unit`, `api` and
-`integration`.
+`tests/README.md`. `pytest.ini` defines the markers `unit`, `api`,
+`integration` and `slow`.
 
 `tests/entrypoints/test_gateway_routes.py` keeps the gateway's route keys in
 `apigateway.tf` and the served paths in agreement in both directions.
@@ -130,27 +134,34 @@ logger.info("Refreshed figures", extra={"count": 3})
 ## Lambda package
 
 The deployed function, `webbpulse-<env>-api`, runs a zip of `app/` and
-`run.sh` with its locked dependencies, built for arm64 by WebbPulse-Artifacts
-`python-lambda-zip.yml`. There is no Lambda handler and no Mangum: the function
+`run.sh` with its locked dependencies, built for arm64 by the org
+`python-lambda-zip.yml@v3` workflow. There is no Lambda handler and no Mangum: the function
 carries the Lambda Web Adapter layer, which execs `run.sh` (kept at 0755, which
 `tests/entrypoints/test_run_script.py` checks). `run.sh` runs
 `python -m app.domains.public.entrypoint`, and the adapter turns each invoke
 into an HTTP request against `127.0.0.1:8080`.
 
 To run the same process locally, start DynamoDB Local with `docker compose up -d`,
-create the table, then `PORT=8013 python -m app.domains.public.entrypoint`.
+create the table, then `PORT=8013 uv run python -m app.domains.public.entrypoint`.
 
 ## Deploys
 
-A push to `staging` or `main` touching `backend/**` runs `deploy-backend.yml`.
-It picks the GitHub Environment from the branch, builds the zip (upgrading
-`webbpulse` to its newest compatible release) into the Environment's
-`LAMBDA_ARTIFACT_BUCKET`, publishes it as a new version of
-`webbpulse-<env>-api`, moves the `live` alias to that version, and invokes the
-alias with a synthesised HTTP API v2 event asserting `GET /health` is 200. The
-e2e suite, which the deploy triggers, then runs read only against the live
-gateway. Rolling back is `aws lambda update-alias --name live` to the previous
-published version.
+A push to `staging` or `main` runs `deploy-backend.yml` when it touches
+`terraform/**` or the deployed parts of `backend/**`; tests, e2e, scripts and
+this README do not count. The workflow:
+
+1. Picks the GitHub Environment from the branch and waits for the control plane
+   to finish applying that commit's Terraform.
+2. Builds the zip from `uv.lock` into the Environment's `LAMBDA_ARTIFACT_BUCKET`.
+3. Publishes it as a new version of `webbpulse-<env>-api`, moves the `live` alias
+   to that version, and checks `GET /health` by invoking the function. On staging
+   the alias moves as a CodeDeploy canary.
+
+The e2e suite then runs read only against the live gateway. Roll back with
+`aws lambda update-alias --name live`, naming the previous published version.
+
+To rehearse a canary rollback, dispatch the workflow on `staging` with
+`canary_fault_injection`, which deploys a version that fails at startup.
 
 The gates are `STAGING_DEPLOY_ENABLED`, which turns staging deploys off and
 never touches production, and `LAMBDA_ARTIFACT_BUCKET`, without which no zip is

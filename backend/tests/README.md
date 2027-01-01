@@ -6,19 +6,20 @@ runs anywhere with Python 3.13 and `uv sync` run.
 ```
 tests/
 ├── conftest.py                 moto tables and the TestClient
-├── fixtures/                   route_contract.json: the 3 routes and
+├── fixtures/                   route_contract.json: the routes and
 │                               documented operations the API publishes
-├── common/                     root and health, settings, the error envelope,
-│                               and the domain boundary and reachability rules
-├── entrypoints/                route split, gateway route keys, wiring and the
-│                               per-entrypoint import isolation probes
+├── common/                     root and health, settings, tables, the error
+│                               envelope, log context, the OpenAPI contract, and
+│                               the domain boundary and reachability rules
+├── entrypoints/                route split, gateway route keys, run.sh, wiring
+│                               and the per-entrypoint import isolation probes
+├── scripts/                    the canary fault zip script
 └── domains/                    one directory per deployed domain, each named
     │                           for its app/domains/<name>/entrypoint.py module
     └── public/                 live figures
 ```
 
-CI derives its per-domain jobs from the `tests/domains` subdirectory names, so
-adding a domain means adding a directory, not editing a list.
+CI runs the whole suite in one job.
 
 ## How the fixtures work
 
